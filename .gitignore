@@ -15,8 +15,7 @@
 # Generated model artifacts: keep only the directory placeholder.
 /models/*
 !/models/.gitkeep
-!/models/release_manifest.json
-!/models/sample_outcomes.json
+!/models/*.json
 *.pkl
 *.pickle
 *.joblib
