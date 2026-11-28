@@ -133,6 +133,7 @@ export default function (component) {
   }
 
   clearTimeout(w.pollTimer);
+  if (!data.waiting) w.polls = 0;  // a finished wait ends its poll budget
   if (data.waiting && w.polls < MAX_POLLS && !w.submitting) {
     w.pollTimer = setTimeout(() => {
       if (w.submitting) return;
@@ -158,12 +159,12 @@ def pending() -> dict | None:
     return {"text": value["text"], "model": model if isinstance(model, str) else None}
 
 
-def mount(*, data: dict, on_report) -> None:
-    """Mount the watcher. ``on_report`` runs before reruns the watcher causes."""
+def mount(*, data: dict, on_report, on_poll) -> None:
+    """Mount the watcher. ``on_report`` runs before a report's rerun, ``on_poll`` before a poll's."""
     _component(
         key=KEY,
         data=data,
         default={"pending": None},
         on_pending_change=on_report,
-        on_poll_change=on_report,
+        on_poll_change=on_poll,
     )

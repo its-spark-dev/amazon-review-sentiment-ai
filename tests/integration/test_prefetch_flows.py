@@ -100,6 +100,24 @@ def test_sample_click_prefetches_the_sample(model_file, app_test, counted_predic
     assert counted_predict.call_count == 1
 
 
+def poll(at):
+    """Simulate the watcher's poll trigger (one rerun); its last report stays in state."""
+    at.session_state["_watch_rerun"] = True
+    at.session_state["_poll_rerun"] = True
+    return at.run()
+
+
+def test_sample_click_buffers_on_the_poll_not_the_click(model_file, app_test):
+    at = report(app_test(model_file), synthetic.PROBES["Negative"])  # an older report
+    next(b for b in at.button if b.label == "Positive").click().run()
+    assert shown(at, "back") == []  # the click's run draws nothing hidden: it stays light
+    poll(at)
+    # The poll buffers the sample, not the older report still held in the watcher's state.
+    assert at.session_state["prefetch_target"]["text"] == at.session_state["review"]
+    assert shown(at, "back") == ["Positive"]
+    assert shown(at) == []
+
+
 def test_model_switch_prefetches_on_the_newly_picked_model(tmp_path, monkeypatch, counted_predict):
     import streamlit as st
     from streamlit.testing.v1 import AppTest
