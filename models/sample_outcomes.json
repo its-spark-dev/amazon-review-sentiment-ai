@@ -1,0 +1,210 @@
+{
+  "models": {
+    "43e562f021790078f269414fa269bd95f092f90ac9c1fd51cd8b28995e9c06b7": {
+      "name": "tfidf_nb.joblib",
+      "outcomes": {
+        "Arrived stale and the bag was torn open. Tasted awful, complete waste of money.": {
+          "view": {
+            "breakdown": "Negative: 80.7% \u00b7 Neutral: 3.3% \u00b7 Positive: 16.0%",
+            "label": "Negative",
+            "metric": "80.7%",
+            "probs": [
+              0.806795582945651,
+              0.032905306353722526,
+              0.16029911070062522
+            ]
+          }
+        },
+        "The coffee is okay. Not as bold as I hoped, but it's drinkable and the price is fair.": {
+          "view": {
+            "breakdown": "Negative: 17.9% \u00b7 Neutral: 20.4% \u00b7 Positive: 61.7%",
+            "label": "Positive",
+            "metric": "61.7%",
+            "probs": [
+              0.1789384304789049,
+              0.20374308849071696,
+              0.617318481030377
+            ]
+          }
+        },
+        "These cookies are fantastic. Fresh, crunchy, and my kids love them. Will buy again!": {
+          "view": {
+            "breakdown": "Negative: 1.7% \u00b7 Neutral: 1.0% \u00b7 Positive: 97.3%",
+            "label": "Positive",
+            "metric": "97.3%",
+            "probs": [
+              0.016889587805085125,
+              0.01008557268661739,
+              0.9730248395082973
+            ]
+          }
+        }
+      }
+    },
+    "4ab3ca2fcd3d49a2fede443bcd5551c9bf105331c3b835a424305bc4aeb76653": {
+      "name": "tfidf_lr.joblib",
+      "outcomes": {
+        "Arrived stale and the bag was torn open. Tasted awful, complete waste of money.": {
+          "view": {
+            "breakdown": "Negative: 99.6% \u00b7 Neutral: 0.2% \u00b7 Positive: 0.2%",
+            "label": "Negative",
+            "metric": "99.6%",
+            "probs": [
+              0.9960212696713947,
+              0.0022061309235931444,
+              0.0017725994050122218
+            ]
+          }
+        },
+        "The coffee is okay. Not as bold as I hoped, but it's drinkable and the price is fair.": {
+          "view": {
+            "breakdown": "Negative: 5.8% \u00b7 Neutral: 90.6% \u00b7 Positive: 3.6%",
+            "label": "Neutral",
+            "metric": "90.6%",
+            "probs": [
+              0.057516518406881455,
+              0.9062126455020121,
+              0.03627083609110659
+            ]
+          }
+        },
+        "These cookies are fantastic. Fresh, crunchy, and my kids love them. Will buy again!": {
+          "view": {
+            "breakdown": "Negative: 0.3% \u00b7 Neutral: 1.2% \u00b7 Positive: 98.6%",
+            "label": "Positive",
+            "metric": "98.6%",
+            "probs": [
+              0.0025691625333411085,
+              0.01170823883517356,
+              0.9857225986314853
+            ]
+          }
+        }
+      }
+    },
+    "be393007ec56a4e33af9d552151e82d0288a314c97c6911cd38794548f14178b": {
+      "name": "tfidf_mlp.joblib",
+      "outcomes": {
+        "Arrived stale and the bag was torn open. Tasted awful, complete waste of money.": {
+          "view": {
+            "breakdown": "Negative: 99.9% \u00b7 Neutral: 0.1% \u00b7 Positive: 0.0%",
+            "label": "Negative",
+            "metric": "99.9%",
+            "probs": [
+              0.9991886559519688,
+              0.000651232810847125,
+              0.0001601112371841542
+            ]
+          }
+        },
+        "The coffee is okay. Not as bold as I hoped, but it's drinkable and the price is fair.": {
+          "view": {
+            "breakdown": "Negative: 11.3% \u00b7 Neutral: 80.8% \u00b7 Positive: 7.9%",
+            "label": "Neutral",
+            "metric": "80.8%",
+            "probs": [
+              0.11257902964680815,
+              0.8084070374513244,
+              0.07901393290186752
+            ]
+          }
+        },
+        "These cookies are fantastic. Fresh, crunchy, and my kids love them. Will buy again!": {
+          "view": {
+            "breakdown": "Negative: 0.0% \u00b7 Neutral: 0.0% \u00b7 Positive: 100.0%",
+            "label": "Positive",
+            "metric": "100.0%",
+            "probs": [
+              1.667975976182635e-06,
+              3.888960302580786e-05,
+              0.9999594424209981
+            ]
+          }
+        }
+      }
+    },
+    "df2853bebd3e592a086e8c367232db9f76450bd9c7d5c892928799b9eaa5b119": {
+      "name": "bow_nb.joblib",
+      "outcomes": {
+        "Arrived stale and the bag was torn open. Tasted awful, complete waste of money.": {
+          "view": {
+            "breakdown": "Negative: 100.0% \u00b7 Neutral: 0.0% \u00b7 Positive: 0.0%",
+            "label": "Negative",
+            "metric": "100.0%",
+            "probs": [
+              0.9995664057129205,
+              0.0003251975919811417,
+              0.00010839669509304907
+            ]
+          }
+        },
+        "The coffee is okay. Not as bold as I hoped, but it's drinkable and the price is fair.": {
+          "view": {
+            "breakdown": "Negative: 3.8% \u00b7 Neutral: 91.4% \u00b7 Positive: 4.8%",
+            "label": "Neutral",
+            "metric": "91.4%",
+            "probs": [
+              0.0380655595353862,
+              0.9142069294439981,
+              0.04772751102061611
+            ]
+          }
+        },
+        "These cookies are fantastic. Fresh, crunchy, and my kids love them. Will buy again!": {
+          "view": {
+            "breakdown": "Negative: 0.1% \u00b7 Neutral: 0.2% \u00b7 Positive: 99.7%",
+            "label": "Positive",
+            "metric": "99.7%",
+            "probs": [
+              0.000768414469900848,
+              0.0018851771911662125,
+              0.9973464083389284
+            ]
+          }
+        }
+      }
+    },
+    "f95c31915285ac9f0c910a1b2539cb58c2747e4930514436b1879558bae12326": {
+      "name": "bow_lr.joblib",
+      "outcomes": {
+        "Arrived stale and the bag was torn open. Tasted awful, complete waste of money.": {
+          "view": {
+            "breakdown": "Negative: 99.6% \u00b7 Neutral: 0.2% \u00b7 Positive: 0.3%",
+            "label": "Negative",
+            "metric": "99.6%",
+            "probs": [
+              0.9956192708009837,
+              0.0016484984612005105,
+              0.002732230737815853
+            ]
+          }
+        },
+        "The coffee is okay. Not as bold as I hoped, but it's drinkable and the price is fair.": {
+          "view": {
+            "breakdown": "Negative: 28.1% \u00b7 Neutral: 40.8% \u00b7 Positive: 31.1%",
+            "label": "Neutral",
+            "metric": "40.8%",
+            "probs": [
+              0.280781042628331,
+              0.4079005307832506,
+              0.31131842658841835
+            ]
+          }
+        },
+        "These cookies are fantastic. Fresh, crunchy, and my kids love them. Will buy again!": {
+          "view": {
+            "breakdown": "Negative: 0.4% \u00b7 Neutral: 0.7% \u00b7 Positive: 98.9%",
+            "label": "Positive",
+            "metric": "98.9%",
+            "probs": [
+              0.003906870471966601,
+              0.006975837891731898,
+              0.9891172916363015
+            ]
+          }
+        }
+      }
+    }
+  },
+  "release": "v0.2.0-rc2"
+}

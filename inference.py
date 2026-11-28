@@ -141,6 +141,23 @@ def _sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+# Digests computed by file_sha256 this process: str(path) -> (file identity, sha256).
+_digests: dict[str, tuple] = {}
+
+
+def file_sha256(path: Path) -> str:
+    """SHA-256 of ``path``, reusing a release check or an earlier hash while the file is unchanged."""
+    path = Path(path)
+    identity = _identity(path)
+    for cache in (_verified, _digests):
+        known = cache.get(str(path))
+        if known is not None and known[0] == identity:
+            return known[1]
+    digest = _sha256(path)
+    _digests[str(path)] = (identity, digest)
+    return digest
+
+
 def _release_entries(tag: str, manifest_path: Path) -> dict[str, str]:
     """Return ``{filename: sha256}`` for ``tag``, or raise ValueError if it is unknown or malformed."""
     with open(manifest_path, encoding="utf-8") as fh:
