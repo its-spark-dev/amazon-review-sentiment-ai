@@ -27,6 +27,7 @@ from inference import (
 )
 from ml_baseline import CLASS_LABELS
 from prefetch import PrefetchStore, evaluate, file_version
+from samples import SAMPLE_OUTCOMES, SAMPLE_REVIEWS, button_key, load_table, lookup
 
 st.set_page_config(page_title="Amazon Review Sentiment AI")
 
@@ -35,12 +36,6 @@ PREFETCH_WORKERS = 2
 READY_WAIT_S = 0.3  # how long a watcher rerun waits for its prefetch before the browser polls
 RESULT_SLOTS = ("result_a", "result_b")
 UNCALIBRATED = "Probabilities are uncalibrated model estimates. High values can still accompany incorrect predictions."
-
-SAMPLE_REVIEWS = {
-    "Positive": "These cookies are fantastic. Fresh, crunchy, and my kids love them. Will buy again!",
-    "Neutral": "The coffee is okay. Not as bold as I hoped, but it's drinkable and the price is fair.",
-    "Negative": "Arrived stale and the bag was torn open. Tasted awful, complete waste of money.",
-}
 
 
 @st.cache_resource(show_spinner=False)
@@ -73,6 +68,20 @@ def _executor():
 def _prepare(path: str, version: tuple, text: str) -> dict:
     """Background job: load (or reuse) the model and compute the outcome to render."""
     return evaluate(get_model(path, version), text)
+
+
+@st.cache_resource(show_spinner=False)
+def _sample_table(version) -> dict:
+    """Precomputed sample outcomes, shared by every session; reloaded when the file changes."""
+    return load_table(SAMPLE_OUTCOMES)
+
+
+def _sample_outcome(path: Path, text: str) -> dict | None:
+    try:
+        version = file_version(SAMPLE_OUTCOMES)
+    except OSError:
+        return None
+    return lookup(_sample_table(version), path, text)
 
 
 def _store() -> PrefetchStore:
@@ -161,6 +170,9 @@ def _start_prefetch(path: Path, text: str):
     store = _store()
     key = store.key(path, version, text)
     resolved = key[0]
+    cached = _sample_outcome(path, text)
+    if cached is not None:  # a sample on a known release model: no model load, no predict
+        return key, store.submit(key, lambda: cached)
     return key, store.submit(key, lambda: _prepare(resolved, version, text))
 
 
@@ -239,6 +251,8 @@ def main() -> None:
 
     target = None
     pending = form_watcher.pending() if watch_rerun and not poll_rerun else None
+    # The browser filled a sample itself; like a server-side sample click, that clears the result.
+    sample_report = bool(pending and pending["sample"])
     if pending is not None and selected is not None:
         st.session_state["pending_model"] = pending["model"]
         target = target_for(pending["text"], pending["model"])
@@ -247,7 +261,8 @@ def main() -> None:
     cols = st.columns(len(SAMPLE_REVIEWS))
     sample_clicked = False
     for col, (name, text) in zip(cols, SAMPLE_REVIEWS.items()):
-        if col.button(name, use_container_width=True):
+        # The watcher normally handles this click in the browser (no rerun); this is the fallback.
+        if col.button(name, key=button_key(name), use_container_width=True):
             sample_clicked = True
             st.session_state["review"] = text
             if selected is not None:
@@ -314,7 +329,7 @@ def main() -> None:
         ready, buffered = None, None
     else:
         last = st.session_state.get("last_outcome")
-        if watch_rerun and last and last["path"] == str(selected):
+        if watch_rerun and not sample_report and last and last["path"] == str(selected):
             shown = last  # typing after a result keeps it on screen
         else:
             st.session_state.pop("last_outcome", None)
@@ -330,6 +345,8 @@ def main() -> None:
                 "submitted": is_submit,
                 "front": RESULT_SLOTS[front],
                 "back": RESULT_SLOTS[back],
+                "shown": shown is not None,
+                "samples": {button_key(name): text for name, text in SAMPLE_REVIEWS.items()},
             },
             on_report=_mark_watch_rerun,
             on_poll=_mark_poll_rerun,

@@ -39,6 +39,23 @@ before.
 - **Result survives watcher reruns.** Typing more after an analysis doesn't clear
   the shown result. The kept result is tied to the model that produced it. A
   watcher rerun can't interrupt and drop an in-flight submit.
+- **Samples filled in the browser** (`form_watcher.py`, `samples.py`). A **Try a
+  sample** click is caught by the watcher before Streamlit sees it. The watcher
+  writes the sample into the review box, hides the result on screen (as a
+  server-side sample click always did), and reports the form at once instead of
+  after the 1 s pause. There is no rerun before the text appears. If the watcher
+  can't find the review box, the click reaches the button and the server fills
+  the text as before.
+- **Precomputed sample results** (`models/sample_outcomes.json`). The samples are
+  the same for everyone, so `scripts/build_sample_outcomes.py` computes all 15
+  results (3 samples × 5 rc2 models) once. Each model's entry is keyed by the
+  SHA-256 of its artifact and each result by the exact sample text. A retrained or
+  replaced model, or an edited sample, finds no entry and is predicted as usual, so
+  a wrong cached result is never served. A sample on a known model is buffered
+  without loading the model. The file is about 4 KB, and the server holds it once
+  for all sessions (`st.cache_resource`). Typed text never pays for hashing.
+  Regenerate it whenever the release or a sample changes;
+  `tests/test_samples.py` fails if it's out of date.
 - **No re-hashing of release models on every rerun** (`inference.py`).
   `ensure_models_release` runs on every rerun, and the watcher adds reruns. Files
   this process has already verified are skipped while their mtime, ctime, size and
@@ -148,6 +165,18 @@ drawing the Vega chart, and that now happens before the click.
 - **No pause: no real change.** Medians are within noise of before, about 100 ms
   for the heading and about 400 ms for the chart. A few heading p90s are higher (up
   to about 170 ms), possibly because a watcher rerun overlaps with the submit.
+
+**Sample clicks** (`feat/instant-samples`, local server, release mode, `v0.2.0-rc2`
+models, 4 clicks each). "Text" is from click to the review box holding the sample.
+"Ready" is from click to the result being buffered for Analyze to reveal.
+
+| | Text | Ready |
+|---|---|---|
+| Before (`fix/slow-button-reruns`) | 85–98 ms | 444–514 ms |
+| After | 1–2 ms | 57–140 ms |
+
+On a hosted server the "before" text time also includes a network round trip; the
+"after" time doesn't.
 
 ## Known issue
 
