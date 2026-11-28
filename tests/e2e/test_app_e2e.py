@@ -131,6 +131,11 @@ def wait_for_prefetch(page: Page, text: str, model: str | None = None):
 CHART = "[data-testid=stVegaLiteChart] canvas, [data-testid=stVegaLiteChart] svg"
 
 
+def wait_for_buffered_chart(page: Page):
+    """Wait for the back slot's chart: Vega draws it after the run that announces ``ready``."""
+    page.wait_for_function(f"document.querySelector('.st-key-' + window.__reviewPrefetch.data.back + ' ' + {CHART!r})")
+
+
 def watch_flip(page: Page):
     """Remember the chart drawn in the hidden back slot, and whether a click flips it into view."""
     return page.evaluate(f"""() => {{
@@ -162,9 +167,7 @@ def test_pause_prefetches_and_renders_hidden_then_click_flips_it_into_view(app: 
     type_review(app, text)
     wait_for_prefetch(app, text)
     # The result is already drawn in the page, chart included, but hidden until Analyze.
-    app.wait_for_function(
-        f"document.querySelector('.st-key-' + window.__reviewPrefetch.data.back + ' ' + {CHART!r})"
-    )
+    wait_for_buffered_chart(app)
     expect(result_heading(app)).to_have_count(0)
     assert watch_flip(app) is True
     analyze(app)
@@ -283,6 +286,7 @@ def test_model_switch_prefetches_before_submit(page: Page, app_url_multi_model):
     wait_for_prefetch(app, text, "sentiment_pipeline")
     choose_model(app, "b_flipped")
     wait_for_prefetch(app, text, "b_flipped")  # reported at once, without waiting for typing
+    wait_for_buffered_chart(app)
     expect(result_heading(app)).to_have_count(0)
     assert watch_flip(app) is True
     analyze(app)
