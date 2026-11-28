@@ -11,6 +11,7 @@ back to predicting as usual. A wrong cached result is never served.
 import json
 import logging
 from pathlib import Path
+import re
 
 from inference import MODELS_DIR, file_sha256
 from prefetch import evaluate
@@ -21,6 +22,7 @@ SAMPLE_REVIEWS = {
     "Negative": "Arrived stale and the bag was torn open. Tasted awful, complete waste of money.",
 }
 SAMPLE_OUTCOMES = MODELS_DIR / "sample_outcomes.json"
+KEY_PATTERN = re.compile(r"[a-z_]+")  # the watcher accepts only these keys in a CSS selector
 
 logger = logging.getLogger(__name__)
 

@@ -1,13 +1,12 @@
 """Precomputed sample outcomes (samples.py) and the cached file hash they are keyed by."""
 
 import json
-from pathlib import Path
 from unittest import mock
 
 import pytest
 
 import inference
-from inference import REPORT_MODEL_RELEASE, RELEASE_MANIFEST, _release_entries, file_sha256, load_model
+from inference import RELEASE_MANIFEST, REPORT_MODEL_RELEASE, _release_entries, file_sha256, load_model
 from prefetch import evaluate
 import samples
 from samples import SAMPLE_OUTCOMES, SAMPLE_REVIEWS, build, load_table, lookup
