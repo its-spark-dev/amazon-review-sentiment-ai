@@ -5,13 +5,16 @@ state it would report (``form_watch.pending``) and the rerun flag its callback
 sets, exactly as a real report does, then rerun the script.
 """
 
+import json
 from pathlib import Path
 from unittest import mock
 
 import pytest
 
 import form_watcher
+from inference import load_model
 import prefetch
+import samples
 import synthetic
 
 pytestmark = pytest.mark.integration
@@ -32,9 +35,15 @@ def shown(at, which="front"):
     return [s.value for s in slot(at, which).subheader]
 
 
-def report(at, text, model=None):
-    """Simulate the watcher reporting the form's pending values (one rerun)."""
-    at.session_state[form_watcher.KEY] = {"pending": {"text": text, "model": model}}
+def report(at, text, model=None, sample=None):
+    """Simulate the watcher reporting the form's pending values (one rerun).
+
+    ``sample`` is the counter the browser sends when it filled in a sample itself.
+    """
+    pending = {"text": text, "model": model}
+    if sample is not None:
+        pending["sample"] = sample
+    at.session_state[form_watcher.KEY] = {"pending": pending}
     at.session_state["_watch_rerun"] = True
     return at.run()
 
@@ -157,3 +166,66 @@ def test_submit_renders_into_the_slot_that_held_the_buffer(model_file, app_test)
     assert shown(at, "back") == ["Negative"]   # ...while the next one buffers behind it
     assert submit(at, synthetic.PROBES["Negative"]) == ["Negative"]
     assert slot(at, "back").proto.id == buffer_id  # the roles swapped back
+
+
+# --- Samples filled in by the browser, and their precomputed outcomes ------------------------
+
+
+SAMPLE = samples.SAMPLE_REVIEWS["Positive"]
+
+
+@pytest.fixture
+def sample_table(tmp_path, monkeypatch):
+    """Point the app at a precomputed table built for ``model_file``, with a marker outcome.
+
+    The marker (a Neutral label the synthetic model would never give this sample) proves a
+    result came from the table, not from predicting.
+    """
+    def make(model_file):
+        table = samples.build([model_file], load_model)
+        entry = next(iter(table["models"].values()))
+        entry["outcomes"][SAMPLE] = {"view": {"label": "Neutral", "metric": "50.0%",
+                                              "probs": [0.25, 0.5, 0.25], "breakdown": "marker"}}
+        path = tmp_path / "sample_outcomes.json"
+        path.write_text(json.dumps(table), encoding="utf-8")
+        monkeypatch.setattr(samples, "SAMPLE_OUTCOMES", path)
+        return path
+
+    return make
+
+
+def test_browser_filled_sample_clears_the_result_and_buffers_it(model_file, app_test):
+    at = app_test(model_file)
+    assert submit(at, synthetic.PROBES["Negative"]) == ["Negative"]
+    report(at, SAMPLE, sample=1)
+    assert not at.exception
+    assert shown(at) == []                    # cleared, like a server-side sample click
+    assert shown(at, "back") == ["Positive"]  # buffered on that same rerun, ready for Analyze
+    assert submit(at, SAMPLE) == ["Positive"]
+
+
+def test_precomputed_sample_is_served_without_predicting(model_file, app_test, sample_table, counted_predict):
+    sample_table(model_file)
+    counted_predict.reset_mock()
+    at = report(app_test(model_file), SAMPLE, sample=1)
+    assert shown(at, "back") == ["Neutral"]   # the table's marker outcome
+    assert submit(at, SAMPLE) == ["Neutral"]
+    assert counted_predict.call_count == 0
+
+
+def test_precomputed_sample_is_ignored_for_a_replaced_model(model_file, app_test, sample_table):
+    sample_table(model_file)
+    synthetic.save_model(model_file.with_name("flipped.joblib"), flipped=True).replace(model_file)
+    at = report(app_test(model_file), SAMPLE, sample=1)
+    assert submit(at, SAMPLE) == ["Negative"]  # predicted by the flipped model, not the table
+
+
+def test_sample_buttons_still_work_without_the_browser(model_file, app_test, sample_table, counted_predict):
+    """AppTest clicks reach the server, like a browser whose watcher could not find the form."""
+    sample_table(model_file)
+    counted_predict.reset_mock()
+    at = app_test(model_file)
+    next(b for b in at.button if b.label == "Positive").click().run()
+    assert at.session_state["review"] == SAMPLE
+    assert submit(at, SAMPLE) == ["Neutral"]
+    assert counted_predict.call_count == 0

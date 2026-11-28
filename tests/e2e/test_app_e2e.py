@@ -296,3 +296,64 @@ def test_model_switch_prefetches_before_submit(page: Page, app_url_multi_model):
     assert buffered_chart_is_shown(app)
     expect(app.get_by_test_id("stSidebar").get_by_text("b_flipped.joblib")).to_be_visible()
     assert_no_app_exception(app)
+
+
+# --- Samples filled in by the browser ----------------------------------------------------------
+
+
+def click_sample_and_read_box(page: Page, sample: str) -> str:
+    """Click a sample button and read the review box in the same task: no server round trip fits."""
+    return page.evaluate("""(name) => {
+        const button = [...document.querySelectorAll('button')].find(b => b.innerText.trim() === name);
+        button.click();
+        return document.querySelector('textarea[aria-label="Review text"]').value;
+    }""", sample)
+
+
+def test_sample_fills_in_the_browser_then_flips_in_its_result(app: Page):
+    app.wait_for_function("window.__reviewPrefetch && window.__reviewPrefetch.data")
+    text = click_sample_and_read_box(app, "Positive")
+    assert text.startswith("These cookies are fantastic")
+    wait_for_prefetch(app, text)  # reported at once, buffered on that rerun
+    wait_for_buffered_chart(app)
+    assert watch_flip(app) is True
+    analyze(app)
+    expect(result_heading(app, "Positive")).to_be_visible()
+    assert app.evaluate("window.__flipped") is True
+    expect(app.get_by_role("textbox", name="Review text")).to_have_value(text)
+    assert_no_app_exception(app)
+
+
+def test_sample_click_hides_the_previous_result_at_once(app: Page):
+    enter_review(app, synthetic.PROBES["Negative"])
+    analyze(app)
+    expect(result_heading(app, "Negative")).to_be_visible()
+    app.evaluate("""() => {
+        const button = [...document.querySelectorAll('button')].find(b => b.innerText.trim() === 'Positive');
+        button.click();
+        window.__hiddenAtOnce = !document.querySelector('.st-key-' + window.__reviewPrefetch.data.front)
+            .checkVisibility();
+    }""")
+    assert app.evaluate("window.__hiddenAtOnce") is True
+    text = app.get_by_role("textbox", name="Review text").input_value()
+    wait_for_prefetch(app, text)
+    expect(result_heading(app)).to_have_count(0)  # the server dropped it too
+    app.wait_for_function("!document.getElementById('rp-clear')")
+    analyze(app)
+    expect(result_heading(app, "Positive")).to_be_visible()
+    expect(result_heading(app)).to_have_count(1)
+    assert_no_app_exception(app)
+
+
+def test_same_sample_twice_still_ends_with_its_result(app: Page):
+    app.wait_for_function("window.__reviewPrefetch && window.__reviewPrefetch.data")
+    text = click_sample_and_read_box(app, "Negative")
+    wait_for_prefetch(app, text)
+    analyze(app)
+    expect(result_heading(app, "Negative")).to_be_visible()
+    click_sample_and_read_box(app, "Negative")
+    app.wait_for_function("!document.getElementById('rp-clear')")
+    expect(result_heading(app)).to_have_count(0)
+    analyze(app)
+    expect(result_heading(app, "Negative")).to_be_visible()
+    assert_no_app_exception(app)
