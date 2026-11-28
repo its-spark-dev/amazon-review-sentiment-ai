@@ -146,6 +146,12 @@ def _mark_watch_rerun() -> None:
     st.session_state["_watch_rerun"] = True
 
 
+def _mark_poll_rerun() -> None:
+    """A poll only re-checks the stored prefetch target; its last report may predate it."""
+    st.session_state["_watch_rerun"] = True
+    st.session_state["_poll_rerun"] = True
+
+
 def _start_prefetch(path: Path, text: str):
     """Start (or find) the prefetch for ``text`` on ``path``; return its key and Future."""
     try:
@@ -219,6 +225,7 @@ def main() -> None:
         )
 
     watch_rerun = st.session_state.pop("_watch_rerun", False)
+    poll_rerun = st.session_state.pop("_poll_rerun", False)
     has_selector = len(paths) > 1
     by_stem = {p.stem: p for p in paths}
 
@@ -231,15 +238,17 @@ def main() -> None:
         return {"path": path, "model": model_value, "text": text} if path else None
 
     target = None
-    pending = form_watcher.pending() if watch_rerun else None
+    pending = form_watcher.pending() if watch_rerun and not poll_rerun else None
     if pending is not None and selected is not None:
         st.session_state["pending_model"] = pending["model"]
         target = target_for(pending["text"], pending["model"])
 
     st.write("Try a sample:")
     cols = st.columns(len(SAMPLE_REVIEWS))
+    sample_clicked = False
     for col, (name, text) in zip(cols, SAMPLE_REVIEWS.items()):
         if col.button(name, use_container_width=True):
+            sample_clicked = True
             st.session_state["review"] = text
             if selected is not None:
                 target = target_for(text, st.session_state.get("pending_model"))
@@ -275,7 +284,12 @@ def main() -> None:
     ready, waiting, buffered = None, False, None
     if target is not None and Path(target["path"]).is_file():
         key, future = _start_prefetch(Path(target["path"]), target["text"])
-        if future is not None:
+        if sample_clicked:
+            # Keep the click's run light: buffering here would wait on the prefetch and make
+            # the browser draw the hidden chart before the click settles. The watcher polls,
+            # and that rerun buffers the result instead.
+            waiting = future is not None
+        elif future is not None:
             if not future.done():
                 wait([future], timeout=READY_WAIT_S)
             buffered = _store().done_outcome(key)
@@ -318,6 +332,7 @@ def main() -> None:
                 "back": RESULT_SLOTS[back],
             },
             on_report=_mark_watch_rerun,
+            on_poll=_mark_poll_rerun,
         )
     for index, slot in enumerate(RESULT_SLOTS):
         with st.container(key=slot):
