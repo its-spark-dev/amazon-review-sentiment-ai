@@ -1,7 +1,7 @@
 # M3 report and demonstration — canonical release v0.2.0-rc2
 
 Canonical results updated November 23, 2026; main deployment verification updated
-November 24. This replaces the November 15 M3 experimental results
+November 29. This replaces the November 15 M3 experimental results
 for report/demo parity. It is not confirmation of final PDF submission. Hosted
 main and staging validation is recorded at the end of this document.
 All current tables, timings, loss records and five model artifacts below belong
@@ -189,7 +189,56 @@ cleaned Text; Summary and rating are not features.
 
 ## Hosted main status
 
-**Latest verification: November 24, 2026 (EST)** after
+**Latest verification: November 29, 2026 (EST)** on main `f4a55db`, after
+PRs #32–33 and a full **Manage app → Reboot app**. The app was initially asleep;
+the management panel identified `main/app.py`. The rebuild log showed Python
+3.11.18 and the pinned direct runtime packages. The app returned with five models,
+`tfidf_lr` initially selected, and the pre-Analyze input-transmission notice.
+Staging was not rebooted or reverified.
+
+| Hosted checks | Count | Result |
+| --- | ---: | --- |
+| Three sample buttons × five models | 15 | Labels and displayed predicted-class probabilities matched frozen rc2 outputs |
+| One ordinary typed review × five models | 5 | Live predictions matched frozen local rc2 outputs |
+| Four invalid inputs × five models | 20 | Blank, markup-only, emoji-only and unseen-token/Korean text rejected; no result label/probability shown |
+| Valid Positive sample after rejection × five models | 5 | Predictions recovered with the expected label/probability |
+| **Total** | **45** | **All passed** |
+
+The ordinary input was synthetic: “The food tastes good, but delivery was
+disappointing and the package arrived damaged.” The invalid probes were an empty
+string, `<br> &nbsp;`, `🍪🍪🍪`, and `quuxzzblorb 이 음식은 맛있어요`.
+Expected values below come from approved local rc2 artifacts. Entries are the
+predicted label and its displayed probability, not accuracy or calibrated confidence.
+
+| Model | Positive sample | Neutral sample | Negative sample | Ordinary input |
+| --- | --- | --- | --- | --- |
+| BoW LR | Positive 98.9% | Neutral 40.8% | Negative 99.6% | Negative 51.1% |
+| BoW NB | Positive 99.7% | Neutral 91.4% | Negative 100.0% | Negative 81.1% |
+| TF-IDF LR | Positive 98.6% | Neutral 90.6% | Negative 99.6% | Neutral 50.5% |
+| TF-IDF MLP | Positive 100.0% | Neutral 80.8% | Negative 99.9% | Negative 58.0% |
+| TF-IDF NB | Positive 97.3% | Positive 61.7% | Negative 80.7% | Positive 52.3% |
+
+Sample names describe the demonstration inputs, not a guarantee of the predicted
+class: TF-IDF NB predicts Positive for the Neutral sample. The exact sample texts
+are in [samples.py](../samples.py). The 45 count excludes auxiliary observations
+of default selection/notices and the final reset to TF-IDF LR, avoiding double
+counting. The final screen showed Positive at 98.6%.
+
+The three-class probability chart rendered, model switching worked, and the
+probability explanation was visible. No result-missing episode was observed in
+this run; this does not rule out the rare event recorded in the
+[performance report](perf/INSTANT_RESULTS.md#known-issue). This was a functional
+serving check, not a latency benchmark or new held-out model evaluation. No
+training, artifact replacement, runtime-pin change or model-selection change
+was performed. The vocabulary guard is not language or out-of-domain detection.
+
+Current screenshots: [TF-IDF LR result](assets/demo.jpg) and
+[zero-feature guard](assets/input-guard.jpg), captured from the running main app
+on November 29. Only main was checked; these captures are not an uptime guarantee.
+
+### Previous main serving verification (November 24)
+
+**Verification: November 24, 2026 (EST)** after
 [PR #23](https://github.com/its-spark-dev/amazon-review-sentiment-ai/pull/23)
 merged into main at `9a29272`. The app was fully rebooted: automatic code refresh
 had shown the new UI while retaining the previous zero-feature inference
@@ -210,9 +259,9 @@ guard does not establish language detection, out-of-domain detection or calibrat
 uncertainty. These are serving checks, not new held-out performance estimates.
 The underlying artifacts remain `v0.2.0-rc2`, served on Python 3.11.18.
 
-Current public screenshots: [TF-IDF LR prediction](assets/demo.jpg) and
+At that verification, public screenshots showed: [TF-IDF LR prediction](assets/demo.jpg) and
 [zero-feature input guard](assets/input-guard.jpg). The prediction example shows
-98.6% Positive probability, with the explicit reliability limitation. The detailed
+98.6% Positive probability, with the explicit reliability limitation. Those November 24 captures have since been replaced above. The detailed
 synthetic check log remains local at `outputs/m3/main-serving-fix/validation.json`;
 it is not required to run the app. Main's post-merge CI passed all six jobs.
 
