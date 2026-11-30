@@ -1,6 +1,6 @@
 # Portfolio readiness review
 
-Status updated **November 29, 2026 (EST)** against main `18a175b`. The original
+Status updated **November 29, 2026 (EST)** against main `f4a55db`. The original
 audit was November 23 against `2445b30`; dated observations below distinguish
 that history from completed follow-ups. This is an evidence audit, not a new
 experiment or a claim of defect-free software. The original [PR #22](https://github.com/its-spark-dev/amazon-review-sentiment-ai/pull/22)
@@ -38,7 +38,8 @@ server, not model weights or accuracy. The [performance report](perf/INSTANT_RES
 records local click-to-reveal timings, outliers and an unresolved rare observation;
 no hosted latency guarantee or new model-quality result is inferred.
 The README visual follow-up adds real loss/confusion figures, visible input-handling
-notice and stricter metadata allowlisting. Hosted UI re-verification remains separate.
+notice and stricter metadata allowlisting. The November 29 main Reboot and 45 hosted checks are recorded in
+[M3 results](M3_RESULTS.md#hosted-main-status); all passed. Staging was not reverified.
 
 ## Conclusion
 
@@ -99,7 +100,7 @@ MIT. See [licensing scope](LICENSING.md).
   accuracy measurement.
 - **Presentation checks:** documentation paths/anchors and genuine deployment
   captures were validated in the documentation follow-ups. The README now has
-  CI, Python, model-release, demo and MIT badges. Its November 24 screenshots
+  CI, Python, model-release, demo and MIT badges. Its November 29 screenshots
   show the current probability explanation and input guard, not mockups. The
   [versioned rc2 release description](releases/v0.2.0-rc2.md) records main,
   merged error analysis, latest 195-test validation and MIT/data scope, while
@@ -258,7 +259,7 @@ course tasks; a polished README cannot stand in for their submission. For any
 future serving fix, repeat model selection/prediction and error-path checks.
 
 The README screenshots are genuine main-app captures from the
-November 24 deployment verification, replacing the original November 23 image.
+November 29 deployment verification, replacing the November 24 captures.
 No third-party photos, logos, reviewer
 identifiers or invented outputs were added. Image access and readable captions
 matter more than decorative badges.

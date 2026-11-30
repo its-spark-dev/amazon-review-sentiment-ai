@@ -119,9 +119,9 @@ a rare unresolved observation. They are not hosted latency guarantees.
 
 ![Live main app showing a TF-IDF LR prediction and three-class probabilities](docs/assets/demo.jpg)
 
-*Actual main deployment, captured November 24, 2026 after PR #23 and a full
-reboot. TF-IDF LR is the initial selection; probabilities are explicitly labeled
-as uncalibrated estimates. This example's 98.6% is not test accuracy.*
+*Actual main deployment, captured November 29, 2026 (EST) after a full Reboot
+of main `f4a55db`. TF-IDF LR is the selected model; the result view shows the
+uncalibrated-probability explanation. This example's 98.6% is not test accuracy.*
 
 <details>
 <summary>Input guard example</summary>
@@ -259,17 +259,15 @@ retrospective diagnostics without changing the validation recommendation.
 | [Main demo](https://amazon-sentiment-ai.streamlit.app/) | `main` | 3.11.18 | `v0.2.0-rc2` |
 | [Staging](https://amazon-sentiment-ai-preview.streamlit.app/) | `staging` | 3.14 | `v0.2.0-rc2` |
 
-**Main verified November 24, 2026** after
-[PR #23](https://github.com/its-spark-dev/amazon-review-sentiment-ai/pull/23)
-merged at `9a29272` and the app was fully rebooted. A new session selected
-`tfidf_lr`; the probability label, one-decimal display and uncalibrated-estimate
-explanation were visible. Across all five models, 10 positive/negative predictions
-matched canonical rc2 labels and displayed probabilities, 15 zero-feature probes
-were withheld, and five valid-input recoveries passed. Empty and markup-only
-input checks also passed. [Deployment verification details](docs/M3_RESULTS.md#hosted-main-status)
+**Main verified November 29, 2026 (EST)** after a full Reboot of `f4a55db`
+(PRs #32–33). **45 hosted checks passed:** 15 sample/model combinations, five
+ordinary-input predictions, 20 input rejections and five recoveries. Labels and
+displayed probabilities matched frozen local rc2 outputs. The initial selection
+was `tfidf_lr`; the pre-Analyze input notice and uncalibrated-probability wording
+were visible. [Protocol, expected results and screenshots](docs/M3_RESULTS.md#hosted-main-status)
 
 Staging's last recorded verification remains **November 23**: 14 hosted checks
-with rc2. The November 24 serving update was verified on main only. These dated
+with rc2. The November 29 verification covered main only. These dated
 checks are not an uptime guarantee or new model-performance measurements.
 Configure the model tag separately in each app's Streamlit secrets editor;
 branch merges do not transfer it. After serving-module changes, reboot and

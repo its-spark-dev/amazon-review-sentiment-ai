@@ -108,9 +108,9 @@ The [main app](https://amazon-sentiment-ai.streamlit.app/) serves this release
 from `main` on Python 3.11.18; the separate
 [staging app](https://amazon-sentiment-ai-preview.streamlit.app/) serves it from
 `staging` on Python 3.14. The latest recorded
-[main serving verification](M3_RESULTS.md#hosted-main-status) is November 24,
-2026 (EST), after PR #23 and a full reboot: 10 matching rc2 predictions,
-15 zero-feature rejections, five recoveries and empty/markup-only checks.
+[main serving verification](M3_RESULTS.md#hosted-main-status) is November 29,
+2026 (EST), after a full Reboot of `f4a55db`: 45 checks passed across sample
+predictions, ordinary text, input rejection and recovery on all five models.
 Staging's last recorded verification remains November 23, with 14 hosted checks.
 
 Separately, [PR #27](https://github.com/its-spark-dev/amazon-review-sentiment-ai/pull/27)
