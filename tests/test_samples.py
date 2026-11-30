@@ -3,6 +3,7 @@
 import json
 from unittest import mock
 
+import numpy as np
 import pytest
 
 import inference
@@ -110,4 +111,15 @@ def test_committed_table_matches_local_release_models():
     paths = [inference.MODELS_DIR / name for name in expected]
     if not all(p.is_file() and file_sha256(p) == expected[p.name] for p in paths):
         pytest.skip("rc2 release models not present locally")
-    assert build(paths, load_model)["models"] == json.loads(SAMPLE_OUTCOMES.read_text())["models"]
+    actual = build(paths, load_model)["models"]
+    expected = json.loads(SAMPLE_OUTCOMES.read_text())["models"]
+    assert actual.keys() == expected.keys()
+    for digest, entry in actual.items():
+        assert entry["name"] == expected[digest]["name"]
+        for text, outcome in entry["outcomes"].items():
+            view = outcome["view"]
+            target = expected[digest]["outcomes"][text]["view"]
+            for key in ("label", "metric", "breakdown"):
+                assert view[key] == target[key]
+            # Different BLAS/platform builds may differ only at floating-point roundoff.
+            np.testing.assert_allclose(view["probs"], target["probs"], rtol=1e-12, atol=1e-12)
