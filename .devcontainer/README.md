@@ -22,7 +22,10 @@ MODELS_VERSION_TAG=v0.2.0-rc2 bash .devcontainer/start-app.sh
 
 The first demo launch downloads and hash-checks approved GitHub release artifacts.
 No Kaggle credentials or dataset are needed. Rebuild an existing container after
-pulling changes to `devcontainer.json`. Avoid starting a second server while port
+pulling changes to `devcontainer.json`. After pulling code changes into a running
+Codespace, stop the server and start it again: Streamlit reruns `app.py` but may
+keep an older copy of modules such as `form_watcher.py`, which can raise a
+`TypeError` when the two no longer match. Avoid starting a second server while port
 8501 is already in use.
 
 ## Validation

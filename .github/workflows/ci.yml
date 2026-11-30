@@ -47,10 +47,11 @@ jobs:
           if [ -n "$bad" ]; then
             echo "::error::Files that must not be committed:"; echo "$bad"; exit 1
           fi
-          # models/release_manifest.json holds only release tags and SHA-256 hashes, no artifacts.
-          extra=$(git ls-files data models | grep -vE '^(data/README\.md|models/\.gitkeep|models/release_manifest\.json)$' || true)
+          # JSON files directly in models/ (release manifest, precomputed sample outcomes) are
+          # small metadata, not artifacts; weights are still caught by the extension check above.
+          extra=$(git ls-files data models | grep -vE '^(data/README\.md|models/\.gitkeep|models/[^/]+\.json)$' || true)
           if [ -n "$extra" ]; then
-            echo "::error::Only data/README.md, models/.gitkeep and models/release_manifest.json may be tracked:"; echo "$extra"; exit 1
+            echo "::error::Only data/README.md, models/.gitkeep and JSON files directly in models/ may be tracked:"; echo "$extra"; exit 1
           fi
       - name: Large files (>5 MB)
         run: |
