@@ -1,6 +1,6 @@
 # Portfolio readiness review
 
-Status updated **November 29, 2026 (EST)** against main `f4a55db`. The original
+Status updated **November 29, 2026 (EST)** against main `1990adb` (merged PR #34). The original
 audit was November 23 against `2445b30`; dated observations below distinguish
 that history from completed follow-ups. This is an evidence audit, not a new
 experiment or a claim of defect-free software. The original [PR #22](https://github.com/its-spark-dev/amazon-review-sentiment-ai/pull/22)
@@ -41,6 +41,17 @@ The README visual follow-up adds real loss/confusion figures, visible input-hand
 notice and stricter metadata allowlisting. The November 29 main Reboot and 45 hosted checks are recorded in
 [M3 results](M3_RESULTS.md#hosted-main-status); all passed. Staging was not reverified.
 
+**Latest verification, November 29:**
+[PR #34](https://github.com/its-spark-dev/amazon-review-sentiment-ai/pull/34)
+merged at `1990adb`. All six [post-merge main CI jobs](https://github.com/its-spark-dev/amazon-review-sentiment-ai/actions/runs/46344066417)
+passed: **240 tests passed, one artifact-dependent test skipped** (161 unit,
+55 integration and 24 browser tests). The November 29 hosted check was performed
+on main `f4a55db` before the documentation-only PR #34 merge: **45 checks passed**
+(15 sample/model pairs, five ordinary-input predictions, 20 invalid-input checks
+and five recoveries). This records existing evidence, not another reboot or a
+new benchmark. All five local/release model hashes match M3_RELEASE.json;
+runtime dependency versions are unchanged.
+
 ## Conclusion
 
 The repository can tell a credible **educational ML engineering** story: sparse
@@ -76,12 +87,12 @@ MIT. See [licensing scope](LICENSING.md).
 
 ## Repository and ML evidence checked
 
-- **Tests:** main `0b85192` passed all six CI jobs after PR #27: **195 tests**
-  (136 unit, 42 integration and 17 browser), including five development-container
-  tests and the existing 14 focused error-analysis tests. Lint, dependency and
-  tracked-file hygiene checks passed. The earlier 190-test PR #21 revalidation
-  and main `5545a8b` CI remain historical evidence; the November 23 count of 158
-  predates the serving and error-analysis regression tests.
+- **Tests:** main `1990adb` passed all six CI jobs after PR #34: **240 tests
+  passed, one artifact-dependent test skipped** (161 unit, 55 integration and
+  24 browser tests). Lint, dependency and tracked-file hygiene checks passed.
+  The 195-test PR #27 run and earlier 190-test PR #21 revalidation remain dated
+  historical evidence, not the latest suite size. The skipped release-model
+  check is separate from the real-artifact parity checks recorded above.
 - **Historical coverage:** the PR #21 190-test run reported 89% statement coverage over 824
   measured statements (94 missed). app.py was 99%, inference.py 98%, the error
   analysis CLI 91%, ml_baseline.py 100% and scripts/split_reviews.py 46%. Scripts
@@ -103,8 +114,8 @@ MIT. See [licensing scope](LICENSING.md).
   CI, Python, model-release, demo and MIT badges. Its November 29 screenshots
   show the current probability explanation and input guard, not mockups. The
   [versioned rc2 release description](releases/v0.2.0-rc2.md) records main,
-  merged error analysis, latest 195-test validation and MIT/data scope, while
-  retaining the earlier 190-test verification as history.
+  merged error analysis, PR #34's 240-pass/one-skip CI result, 45 hosted checks
+  and MIT/data scope, while retaining earlier verification as history.
 - **Software tests vs scientific evidence:** synthetic tests check contracts and
   regressions; the real-data report provides the measured model scores. Neither
   is a substitute for the other. No real-data retraining was performed here.
@@ -114,8 +125,10 @@ MIT. See [licensing scope](LICENSING.md).
   dataset/model/secret filenames. This is a limited check, not proof that every
   possible secret or personal detail has been ruled out.
 - **Metadata:** repository is public; description and NLP topics already exist.
-  Homepage remains empty. GitHub now detects MIT after PR #25; the original
-  missing-license finding is resolved. Repository settings remain unchanged.
+  The About homepage is the [live main app](https://amazon-sentiment-ai.streamlit.app/),
+  verified November 29. GitHub detects MIT after PR #25; the original
+  missing-license finding is resolved. This documentation update changes no
+  repository settings.
 - **Attribution:** the team roster, Jacob's UI/data-script contributions, Sang's
   ML contributions and existing AI-assistance disclosure remain visible.
 
@@ -242,13 +255,14 @@ and retains all six CI jobs; its main run has no Node.js 20 deprecation warnings
 The Python/model serving environment is unchanged;
 Actions runtime versions are separate from runtime package versions.
 
-**11. Prepare repository metadata after maintainer review.** Suggested homepage:
-`https://amazon-sentiment-ai.streamlit.app/`. Existing topics already cover the
-stack. A social preview can use the real demo image or a simple project graphic;
-do not imply university endorsement or invent an award. A citation file can be
-added after contributors confirm names and preferred attribution. The licensing
-follow-up adds the license files; social-preview, description/homepage and access
-settings remain unchanged.
+**11. Repository metadata (homepage complete; optional polish remains).**
+The About homepage is [the main app](https://amazon-sentiment-ai.streamlit.app/),
+verified November 29; it is no longer pending. Existing description and topics
+cover the stack, and GitHub detects MIT. A social preview can use the real demo
+image or a simple project graphic; do not imply university endorsement or invent
+an award. A citation file can be added after contributors confirm names and
+preferred attribution. Those are optional follow-ups, not publication blockers.
+No metadata, access settings or collaborator permissions are changed here.
 
 ## Review and publication checks
 
@@ -276,5 +290,5 @@ artifacts; the external guidance supplies review criteria, not evidence that
 this particular model is reliable. Serving fixes, licensing and frozen error
 analysis are completed work. Merged PR #27 addresses the Codespaces
 protection and Actions runtime findings. Generalization/calibration studies,
-complete environment capture and repository metadata polish remain proposed
-improvements; hosted Codespaces forwarding still needs an end-to-end check.
+complete environment capture and optional social-preview/citation polish remain
+proposed improvements; hosted Codespaces forwarding still needs an end-to-end check.
