@@ -1,6 +1,6 @@
 # Portfolio readiness review
 
-Status updated **November 24, 2026 (EST)** against main `0b85192`. The original
+Status updated **November 29, 2026 (EST)** against main `18a175b`. The original
 audit was November 23 against `2445b30`; dated observations below distinguish
 that history from completed follow-ups. This is an evidence audit, not a new
 experiment or a claim of defect-free software. The original [PR #22](https://github.com/its-spark-dev/amazon-review-sentiment-ai/pull/22)
@@ -27,6 +27,18 @@ passed, totaling **195 tests**, with zero check annotations and no Node.js 20
 deprecation warnings. The five added tests exercise the launcher and a real local
 server with simulated forwarding metadata; hosted Codespaces proxy verification
 remains pending. Model files, hashes and runtime dependency versions are unchanged.
+
+**Application performance follow-up, November 29:**
+[PR #32](https://github.com/its-spark-dev/amazon-review-sentiment-ai/pull/32) is
+merged. Review passed 240 local tests with one artifact-dependent test skipped;
+all 15 sample/model outcomes were independently compared with the five frozen
+rc2 artifacts (labels/display values exact, raw probabilities within numerical
+roundoff). The PR passed six CI jobs. Prefetch changes when input reaches the
+server, not model weights or accuracy. The [performance report](perf/INSTANT_RESULTS.md)
+records local click-to-reveal timings, outliers and an unresolved rare observation;
+no hosted latency guarantee or new model-quality result is inferred.
+The README visual follow-up adds real loss/confusion figures, visible input-handling
+notice and stricter metadata allowlisting. Hosted UI re-verification remains separate.
 
 ## Conclusion
 

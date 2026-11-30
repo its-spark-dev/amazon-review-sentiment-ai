@@ -257,6 +257,8 @@ def main() -> None:
         st.session_state["pending_model"] = pending["model"]
         target = target_for(pending["text"], pending["model"])
 
+    st.caption("Results are prepared in the background: text is sent to the server before you click Analyze. "
+               "Use public or non-sensitive review text.")
     st.write("Try a sample:")
     cols = st.columns(len(SAMPLE_REVIEWS))
     sample_clicked = False

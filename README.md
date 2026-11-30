@@ -1,5 +1,7 @@
 # Amazon Review Sentiment AI
 
+![Amazon Review Sentiment AI: sparse text features, classical and neural models, versioned inference](docs/assets/portfolio-hero.svg)
+
 **Five sentiment models, one reproducible comparison, and a live review classifier.**
 
 [![CI](https://github.com/its-spark-dev/amazon-review-sentiment-ai/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/its-spark-dev/amazon-review-sentiment-ai/actions/workflows/ci.yml)
@@ -10,9 +12,9 @@
 
 [**Try the app**](https://amazon-sentiment-ai.streamlit.app/) ·
 [Results and protocol](docs/M3_RESULTS.md) ·
-[Model card](docs/MODEL_CARD.md) ·
 [Training guide](docs/M3_TRAINING.md) ·
-[Portfolio review](docs/PORTFOLIO_READINESS.md)
+[Error analysis](docs/M4_ERROR_ANALYSIS.md) ·
+[Model card](docs/MODEL_CARD.md)
 
 Classify food reviews as **Negative, Neutral, or Positive** using Bag of Words
 and TF-IDF with Multinomial Naive Bayes, Logistic Regression, and a small
@@ -23,23 +25,6 @@ The main engineering lesson: **the model with the highest accuracy is not
 necessarily the best choice for minority-class recognition.** TF-IDF LR is the
 validation-selected recommendation; MLP has the highest observed test accuracy.
 This is an educational ML demonstration, with the evaluation limits documented below.
-
-![Live main app showing a TF-IDF LR prediction and three-class probabilities](docs/assets/demo.jpg)
-
-*Actual main deployment, captured November 24, 2026 after PR #23 and a full
-reboot. TF-IDF LR is the initial selection; probabilities are explicitly labeled
-as uncalibrated estimates. This example's 98.6% is not test accuracy.*
-
-<details>
-<summary>Input guard example</summary>
-
-![Main app withholding a prediction for an emoji-only input with no recognized vocabulary](docs/assets/input-guard.jpg)
-
-*The selected model recognizes no vocabulary features, so the app shows an
-explanation and withholds the label and probabilities. This is a vocabulary
-check, not language or out-of-domain detection.*
-
-</details>
 
 ## What is implemented
 
@@ -91,6 +76,63 @@ metrics, confusion matrices and loss analysis. [Historical M2 results](docs/M2_B
 use 36,995 features and remain a separate experiment.
 [Error analysis](docs/M4_ERROR_ANALYSIS.md) compares frozen rc2 error overlap,
 class/length diagnostics and eight inspected paraphrases without retraining.
+
+## See the learning, not just the score
+
+### Learning curves: more training is not always better
+
+![rc2 MLP inner-training and validation cross-entropy, with selected epoch 13 marked](docs/assets/rc2-mlp-loss.png)
+
+Training loss falls while validation loss rises after epoch 6. **Epoch 13 was
+selected by validation Macro-F1**, not minimum loss. These are inner-training
+diagnostics; the full-training refit is separate. The model is a feedforward
+network over TF-IDF, so it does not recover word order.
+
+### Where the models disagree
+
+![rc2 LR, Naive Bayes and MLP confusion matrices with per-class counts and recall](docs/m4_error_analysis/confusion_by_class.png)
+
+Rows are true rating-derived classes; columns are predictions. Percentages are
+within each true class. LR recognizes more Neutral reviews but also labels more
+Positive reviews as Neutral. **Higher minority recall comes at a cost**: LR's
+Neutral precision is 24.05%. No model reaches 55% Neutral recall.
+
+<details>
+<summary>Explore paired errors and the limits of the comparison</summary>
+
+![Error overlap across frozen rc2 LR, NB and MLP predictions](docs/m4_error_analysis/error_overlap.png)
+
+The models are all wrong on 791 of 9,255 test reviews. Bars exclude 6,394
+all-correct reviews. This is a retrospective diagnostic, not ensemble performance.
+[Read the inspected cases and reproduce the analysis](docs/M4_ERROR_ANALYSIS.md).
+
+</details>
+
+## The interactive demo
+
+Use your own English food review or try a sample, compare five models, and see
+three-class probabilities. Background prefetch prepares results before Analyze;
+input can reach the server before the click. See [input handling](#run-locally).
+Local click-to-reveal benchmarks are documented separately from model accuracy
+in the [performance report](docs/perf/INSTANT_RESULTS.md), including outliers and
+a rare unresolved observation. They are not hosted latency guarantees.
+
+![Live main app showing a TF-IDF LR prediction and three-class probabilities](docs/assets/demo.jpg)
+
+*Actual main deployment, captured November 24, 2026 after PR #23 and a full
+reboot. TF-IDF LR is the initial selection; probabilities are explicitly labeled
+as uncalibrated estimates. This example's 98.6% is not test accuracy.*
+
+<details>
+<summary>Input guard example</summary>
+
+![Main app withholding a prediction for an emoji-only input with no recognized vocabulary](docs/assets/input-guard.jpg)
+
+*The selected model recognizes no vocabulary features, so the app shows an
+explanation and withholds the label and probabilities. This is a vocabulary
+check, not language or out-of-domain detection.*
+
+</details>
 
 ## Run locally
 
@@ -184,6 +226,12 @@ passed: **195 tests** (136 unit, 42 integration and 17 browser), with no Node.js
 deprecation warnings. This includes five development-container protection tests;
 it does not verify a hosted Codespace or measure model performance.
 
+**Performance follow-up:** [PR #32](https://github.com/its-spark-dev/amazon-review-sentiment-ai/pull/32)
+merged at `18a175b` on November 29. Its six CI jobs passed. Independent local
+review passed 240 tests with one release-model test skipped; all 15 real rc2
+sample/model outcomes were checked separately, allowing numerical roundoff.
+Model weights, canonical evaluation and runtime package pins are unchanged.
+
 ## Evaluation limits
 
 - Ratings supply the labels; they are not independent human sentiment annotations.
@@ -229,6 +277,9 @@ verify behavior; automatic code refresh initially retained the old inference
 behavior during this deployment.
 Never commit `.env` or `.streamlit/secrets.toml`.
 
+<details>
+<summary>Course, milestones and submission status</summary>
+
 ## Course and project status
 
 **Group Psi · CSE 3521 — Survey of Artificial Intelligence I · The Ohio State
@@ -250,6 +301,8 @@ M3's technical and app work is complete; its remaining task is updating the PDF.
 M4's final report and presentation are still outstanding; implementation completion
 is not project completion.
 
+</details>
+
 ## Team, attribution and contributing
 
 | Member | Primary role |
@@ -270,6 +323,17 @@ Final interpretation and writing are reviewed and owned by the team.
 
 See [contribution guidelines](CONTRIBUTING.md) for focused branches, validation and
 artifact handling.
+
+## Explore the engineering
+
+| Read | What it explains |
+| --- | --- |
+| [Training protocol](docs/M3_TRAINING.md) | Inner validation, feature fitting, selection and final refit |
+| [Canonical results](docs/M3_RESULTS.md) | Six-way comparison, timings, per-class scores and loss history |
+| [Model card](docs/MODEL_CARD.md) | Intended use, inputs, limitations and artifact contract |
+| [Error analysis](docs/M4_ERROR_ANALYSIS.md) | Frozen predictions, illustrated cases and reproduction |
+| [Performance design](docs/perf/INSTANT_RESULTS.md) | Prefetch, instant samples, measurement method and caveats |
+| [Contributing](CONTRIBUTING.md) | Focused changes, tests, data policy and attribution |
 
 ## License
 
