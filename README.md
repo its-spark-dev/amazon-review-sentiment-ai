@@ -129,14 +129,15 @@ Use your own English food review or try a sample, compare five models, and see
 three-class probabilities. Background prefetch prepares results before Analyze;
 input can reach the server before the click. See [input handling](#run-locally).
 Local click-to-reveal benchmarks are documented separately from model accuracy
-in the [performance report](docs/perf/INSTANT_RESULTS.md), including outliers and
-a rare unresolved observation. They are not hosted latency guarantees.
+in the [performance report](docs/perf/INSTANT_RESULTS.md), including historical outliers and
+the model-switch race reproduced and fixed in PR #38. They are not hosted latency guarantees.
 
-![Live main app showing a TF-IDF LR prediction and three-class probabilities](docs/assets/demo.jpg)
+![Main app showing a TF-IDF NB result after an immediate model switch](docs/assets/model-switch-result.png)
 
-*Actual main deployment, captured November 29, 2026 (EST) after a full Reboot
-of main `f4a55db`. TF-IDF LR is the selected model; the result view shows the
-uncalibrated-probability explanation. This example's 98.6% is not test accuracy.*
+*Actual main deployment, captured December 6, 2026 (EST) after PR #38 merged
+at `3d92aea`. TF-IDF NB predicts Negative at 80.7% for the negative sample;
+the chart and uncalibrated-probability explanation are visible. This probability
+is not test accuracy. The November 29 input-guard capture below is historical.*
 
 <details>
 <summary>Input guard example</summary>
@@ -234,11 +235,11 @@ synthetic inputs and temporary models, with no Kaggle data or external inference
 service. The [workflow](.github/workflows/ci.yml) runs on pull requests and main
 pushes. Development dependencies include the runtime requirements.
 
-**Recorded main validation (December 6, 2026):** [PR #36](https://github.com/its-spark-dev/amazon-review-sentiment-ai/pull/36)
-merged at `674566e` on December 6, 2026 (EST). All six
-[post-merge CI jobs](https://github.com/its-spark-dev/amazon-review-sentiment-ai/actions/runs/47623088840)
-passed: **240 tests passed, one artifact-dependent test skipped** (161 unit,
-55 integration and 24 browser tests). This is software validation, separate from
+**Recorded main validation (December 6, 2026):** [PR #38](https://github.com/its-spark-dev/amazon-review-sentiment-ai/pull/38)
+merged at `3d92aea` on December 6, 2026 (EST). All six
+[post-merge CI jobs](https://github.com/its-spark-dev/amazon-review-sentiment-ai/actions/runs/47629144467)
+passed: **243 tests passed, one artifact-dependent test skipped** (161 unit,
+57 integration and 25 browser tests). This is software validation, separate from
 model-quality results and the dated hosted-app checks below.
 
 The earlier PR #27 run passed 195 tests and removed Node.js 20 Actions warnings.
@@ -278,15 +279,16 @@ retrospective diagnostics without changing the validation recommendation.
 | [Main demo](https://amazon-sentiment-ai.streamlit.app/) | `main` | 3.11.18 | `v0.2.0-rc2` |
 | [Staging](https://amazon-sentiment-ai-preview.streamlit.app/) | `staging` | 3.14 | `v0.2.0-rc2` |
 
-**Main verified November 29, 2026 (EST)** after a full Reboot of `f4a55db`
-(PRs #32–33). **45 hosted checks passed:** 15 sample/model combinations, five
-ordinary-input predictions, 20 input rejections and five recoveries. Labels and
-displayed probabilities matched frozen local rc2 outputs. The initial selection
-was `tfidf_lr`; the pre-Analyze input notice and uncalibrated-probability wording
-were visible. [Protocol, expected results and screenshots](docs/M3_RESULTS.md#hosted-main-status)
+**Main verified December 6, 2026 (EST)** after PR #38 merged at `3d92aea`.
+The sleeping app was woken. **45 immediate model-switch submissions passed:**
+five models × three sample inputs × three rounds, with no prefetch wait before
+Analyze. Visible labels, displayed probabilities and class breakdowns matched
+committed rc2 outcomes; charts and probability explanations appeared without
+app/browser exceptions. The new-session default remained `tfidf_lr`.
+[Protocol, expected results and screenshots](docs/M3_RESULTS.md#hosted-main-status)
 
 Staging's last recorded verification remains **November 23**: 14 hosted checks
-with rc2. The November 29 verification covered main only. These dated
+with rc2. The December 6 verification covered main only. These dated
 checks are not an uptime guarantee or new model-performance measurements.
 Configure the model tag separately in each app's Streamlit secrets editor;
 branch merges do not transfer it. After serving-module changes, reboot and
