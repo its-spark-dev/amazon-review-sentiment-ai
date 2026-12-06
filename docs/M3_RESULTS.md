@@ -189,7 +189,44 @@ cleaned Text; Summary and rating are not features.
 
 ## Hosted main status
 
-**Latest verification: November 29, 2026 (EST)** on main `f4a55db`, after
+**Latest verification: December 6, 2026 (EST)** after
+[PR #38](https://github.com/its-spark-dev/amazon-review-sentiment-ai/pull/38)
+merged into main at `3d92aea`. The inactive app was woken; this was not a full
+management-panel Reboot. Separate Chromium automation checked the deployed main
+app, including its embedded application frame. Staging was not reverified.
+
+| Hosted checks | Count | Result |
+| --- | ---: | --- |
+| Five models × three sample inputs × three rounds | 45 | All immediate model-switch submissions passed; visible labels, displayed probabilities and three-class breakdowns matched committed rc2 sample outcomes |
+
+Each check selected a model and immediately clicked Analyze without waiting for
+prefetch. It waited for the server-confirmed result-slot transition and checked
+that the label, probability and chart were visible, rather than merely present
+in a hidden buffer. The default remained `tfidf_lr`, the rc2 recommendation and
+uncalibrated-probability explanation were visible, and no app/browser exceptions
+were observed. These auxiliary observations are not included in the 45 count.
+
+PR #38 preserves an Analyze request across watcher reruns. Its deterministic
+synthetic regressions interrupt model loading and rendering and inject a queued
+watcher report in Chromium. The hosted checks complement those regressions; 45
+successful trials alone do not prove the absence of every possible race.
+
+All six [post-merge main CI checks](https://github.com/its-spark-dev/amazon-review-sentiment-ai/actions/runs/47629144467)
+passed: **243 tests passed, one optional artifact-dependent test skipped**
+(161 unit, 57 integration, 25 browser). The rc2 model hashes, nine published
+release assets and runtime dependency files remained unchanged. No retraining
+or new held-out model evaluation was performed.
+
+![TF-IDF NB negative result immediately after a model switch](assets/model-switch-result.png)
+
+*Figure: December 6 main app, TF-IDF NB predicting Negative at 80.7% for the
+negative sample, with visible chart and probability explanation. The table below
+retains expected rc2 sample outcomes. Historical November 29 guard screenshots
+and broader guard/recovery checks remain separate from this 45-submit protocol.*
+
+### Previous main serving verification (November 29)
+
+**Verification: November 29, 2026 (EST)** on main `f4a55db`, after
 PRs #32–33 and a full **Manage app → Reboot app**. The app was initially asleep;
 the management panel identified `main/app.py`. The rebuild log showed Python
 3.11.18 and the pinned direct runtime packages. The app returned with five models,
@@ -227,12 +264,12 @@ counting. The final screen showed Positive at 98.6%.
 The three-class probability chart rendered, model switching worked, and the
 probability explanation was visible. No result-missing episode was observed in
 this run; this does not rule out the rare event recorded in the
-[performance report](perf/INSTANT_RESULTS.md#known-issue). This was a functional
+[performance report](perf/INSTANT_RESULTS.md#model-switch-submit-race-reproduced-and-fixed). This was a functional
 serving check, not a latency benchmark or new held-out model evaluation. No
 training, artifact replacement, runtime-pin change or model-selection change
 was performed. The vocabulary guard is not language or out-of-domain detection.
 
-Current screenshots: [TF-IDF LR result](assets/demo.jpg) and
+Historical November 29 screenshots: [TF-IDF LR result](assets/demo.jpg) and
 [zero-feature guard](assets/input-guard.jpg), captured from the running main app
 on November 29. Only main was checked; these captures are not an uptime guarantee.
 
