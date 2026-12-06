@@ -80,7 +80,9 @@ class/length diagnostics and eight inspected paraphrases without retraining.
 
 ## Final presentation and Q&A
 
-**Presentation completed.** [View the slides (PDF)](docs/presentation/group-psi-final-presentation.pdf)
+**Course project completed:** M1–M4 reports submitted and the live presentation
+completed, confirmed by Sang on December 6, 2026.
+[View the slides (PDF)](docs/presentation/group-psi-final-presentation.pdf)
 and [presentation Q&A](docs/PRESENTATION.md). The PDF is a corrected portfolio
 edition of the team's class presentation, with rc2 results and team attribution
 preserved.
@@ -232,12 +234,16 @@ synthetic inputs and temporary models, with no Kaggle data or external inference
 service. The [workflow](.github/workflows/ci.yml) runs on pull requests and main
 pushes. Development dependencies include the runtime requirements.
 
-**Latest main validation:** [PR #27](https://github.com/its-spark-dev/amazon-review-sentiment-ai/pull/27)
-merged at `0b85192` on November 24, 2026. All six
-[CI jobs](https://github.com/its-spark-dev/amazon-review-sentiment-ai/actions/runs/45348633211)
-passed: **195 tests** (136 unit, 42 integration and 17 browser), with no Node.js 20
-deprecation warnings. This includes five development-container protection tests;
-it does not verify a hosted Codespace or measure model performance.
+**Recorded main validation (December 6, 2026):** [PR #36](https://github.com/its-spark-dev/amazon-review-sentiment-ai/pull/36)
+merged at `674566e` on December 6, 2026 (EST). All six
+[post-merge CI jobs](https://github.com/its-spark-dev/amazon-review-sentiment-ai/actions/runs/47623088840)
+passed: **240 tests passed, one artifact-dependent test skipped** (161 unit,
+55 integration and 24 browser tests). This is software validation, separate from
+model-quality results and the dated hosted-app checks below.
+
+The earlier PR #27 run passed 195 tests and removed Node.js 20 Actions warnings.
+Its development-container checks used simulated forwarding metadata; a hosted
+Codespace was not verified.
 
 **Performance follow-up:** [PR #32](https://github.com/its-spark-dev/amazon-review-sentiment-ai/pull/32)
 merged at `18a175b` on November 29. Its six CI jobs passed. Independent local
@@ -296,22 +302,24 @@ Never commit `.env` or `.streamlit/secrets.toml`.
 **Group Psi · CSE 3521 — Survey of Artificial Intelligence I · The Ohio State
 University · Autumn 2026 · Instructor: Dr. Thomas Torku**
 
-Status reviewed **December 6, 2026**. The live presentation is complete, as
-confirmed by Sang. Report submission statuses reflect the last team confirmation;
-no new PDF submission is inferred:
+**Completed as of December 6, 2026:** Sang confirmed that all M1–M4 reports
+were submitted, the live presentation was completed, and the course project
+has concluded. This confirmation supplies submission status; CI and commits
+supply the separate software-validation evidence.
 
 | Milestone | Deadline | Status |
 | --- | --- | --- |
 | M1 — Project Charter & Scope | Nov 10 | **Submitted** |
 | M2 — Initial Solution | Nov 15 | **Submitted** |
-| M3 — Refined Solution & App Prototype | Nov 22 | Implementation and deployment verified; PDF update pending |
-| M4 — Final Report & Presentation | Nov 29 (report) | **Presentation completed**; final-report submission not reconfirmed |
+| M3 — Refined Solution & App Prototype | Nov 22 | **Submitted** |
+| M4 — Final Report & Presentation | Nov 29 (report) | **Submitted; presentation completed** |
 
 Report deadlines are 11:59 PM EST; M1 was extended from Nov 8 to Nov 10.
-The live presentation has been completed. The [presentation record](docs/PRESENTATION.md)
-includes the corrected slide PDF and Sang's stakeholder Q&A. M3's PDF update was
-the last recorded pending report task; final report submission has not been
-reconfirmed in this update.
+All course deliverables are complete. The [presentation record](docs/PRESENTATION.md)
+includes the corrected portfolio slide PDF and Sang's stakeholder Q&A. The public
+repository preserves frozen rc2 models, reproducibility guidance and historical
+milestone results. Older milestone handoff notes describe work at that time;
+they do not supersede this confirmed completion status.
 
 </details>
 
