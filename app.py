@@ -155,6 +155,18 @@ def _mark_watch_rerun() -> None:
     st.session_state["_watch_rerun"] = True
 
 
+def _queue_analysis() -> None:
+    """Capture Analyze in its callback, before a watcher can interrupt the script body."""
+    serial = st.session_state.get("_analysis_serial", 0) + 1
+    st.session_state["_analysis_serial"] = serial
+    st.session_state["_pending_analysis"] = {
+        "id": serial,
+        "path": st.session_state.get("model_choice"),
+        "text": st.session_state.get("review", ""),
+        "slot": 1 - st.session_state.get("front_slot", 0),
+    }
+
+
 def _mark_poll_rerun() -> None:
     """A poll only re-checks the stored prefetch target; its last report may predate it."""
     st.session_state["_watch_rerun"] = True
@@ -215,6 +227,12 @@ def main() -> None:
     else:
         paths = model_paths()  # local mode; release mode lists only verified report models
     options = [str(p) for p in paths]
+    request = st.session_state.get("_pending_analysis")
+    if request and request["path"] in options:
+        st.session_state["model_choice"] = request["path"]
+    else:
+        request = None
+        st.session_state.pop("_pending_analysis", None)
     if st.session_state.get("model_choice") not in options:
         if paths:
             default = next((p for p in paths if p.name == "tfidf_lr.joblib"), paths[0])
@@ -275,7 +293,7 @@ def main() -> None:
     target = st.session_state.get("prefetch_target")
 
     with st.form("review_form"):
-        review = st.text_area(
+        st.text_area(
             "Review text",
             key="review",
             height=160,
@@ -290,12 +308,17 @@ def main() -> None:
         # The model choice lives in this form, so submitting is the only way to apply a new
         # one. Keep the button enabled while there are other models to switch to, or a
         # broken selected artifact would trap the user on it.
-        submitted = right.form_submit_button(
+        right.form_submit_button(
             "Analyze sentiment",
             type="primary",
             disabled=model is None and len(paths) <= 1,
             use_container_width=True,
+            on_click=_queue_analysis,
         )
+
+    if sample_clicked:
+        request = None
+        st.session_state.pop("_pending_analysis", None)
 
     # Prefetch what the form currently holds, so a submit is instant.
     ready, waiting, buffered = None, False, None
@@ -320,19 +343,26 @@ def main() -> None:
     # submit run then renders the same elements into that same slot, so nothing redraws.
     front = st.session_state.get("front_slot", 0)
     back = 1 - front
-    is_submit = bool(submitted and model is not None)
+    is_submit = bool(request and model is not None)
     shown = None
     if is_submit:
-        outcome = _submitted_outcome(selected, model, review)
-        shown = {"path": str(selected), "text": review, "outcome": outcome}
+        last = st.session_state.get("last_outcome")
+        if last and last.get("request_id") == request["id"]:
+            shown = last
+        else:
+            outcome = _submitted_outcome(selected, model, request["text"])
+            shown = {"path": str(selected), "text": request["text"], "outcome": outcome,
+                     "request_id": request["id"]}
         st.session_state["last_outcome"] = shown
-        front, back = back, front
+        # A retry of this submit must use the same slot, not flip it a second time.
+        front = request["slot"]
+        back = 1 - front
         st.session_state["front_slot"] = front
         ready, buffered = None, None
     else:
         last = st.session_state.get("last_outcome")
-        if watch_rerun and not sample_report and last and last["path"] == str(selected):
-            shown = last  # typing after a result keeps it on screen
+        if not (sample_report or sample_clicked) and last and last["path"] == str(selected):
+            shown = last  # keep a completed result even if a rerun consumed the watch flag
         else:
             st.session_state.pop("last_outcome", None)
         if shown and ready and shown["text"] == target["text"] and shown["path"] == str(target["path"]):
@@ -359,6 +389,11 @@ def main() -> None:
                 render(shown["outcome"])
             elif index == back and buffered:
                 render(buffered)
+
+    # A rerun can interrupt any earlier Streamlit call. Acknowledge only after rendering;
+    # the callback's immutable request survives such an interruption (including warnings).
+    if request and st.session_state.get("_pending_analysis") == request:
+        st.session_state.pop("_pending_analysis", None)
 
 
 main()

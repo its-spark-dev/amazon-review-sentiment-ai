@@ -229,3 +229,56 @@ def test_sample_buttons_still_work_without_the_browser(model_file, app_test, sam
     assert at.session_state["review"] == SAMPLE
     assert submit(at, SAMPLE) == ["Neutral"]
     assert counted_predict.call_count == 0
+
+
+@pytest.mark.parametrize("interruption", ["load", "render"])
+def test_model_switch_submit_survives_prefetch_rerun(tmp_path, monkeypatch, interruption):
+    """Interrupt a submit after loading the new model, as a queued watcher report can."""
+    import streamlit as st
+    from streamlit.runtime.scriptrunner import get_script_run_ctx
+    from streamlit.testing.v1 import AppTest
+
+    synthetic.save_model(tmp_path / "a_normal.joblib")
+    flipped = synthetic.save_model(tmp_path / "b_flipped.joblib", flipped=True)
+    monkeypatch.delenv("SENTIMENT_MODEL_PATH", raising=False)
+    monkeypatch.setenv("SENTIMENT_MODEL_DIR", str(tmp_path))
+    original_version = prefetch.file_version
+    original_html = st.html
+    interrupted = []
+
+    def interrupt(phase):
+        if (phase == interruption and get_script_run_ctx(suppress_warning=True) is not None
+                and st.session_state.get("model_choice") == str(flipped) and not interrupted):
+            interrupted.append(True)
+            # A queued report may carry older text; it must not replace the submitted text.
+            st.session_state[form_watcher.KEY] = {
+                "pending": {"text": synthetic.PROBES["Negative"], "model": "b_flipped"}}
+            st.session_state["_watch_rerun"] = True
+            st.rerun()
+
+    def interrupt_submit(path):
+        if Path(path) == flipped:
+            interrupt("load")
+        return original_version(path)
+
+    def interrupt_render(*args, **kwargs):
+        interrupt("render")
+        return original_html(*args, **kwargs)
+
+    st.cache_resource.clear()
+    try:
+        with (mock.patch("prefetch.file_version", side_effect=interrupt_submit),
+              mock.patch("streamlit.html", side_effect=interrupt_render)):
+            at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=60).run()
+            assert submit(at, synthetic.PROBES["Positive"]) == ["Positive"]
+            at.selectbox(key="model_choice").select(str(flipped))
+            assert submit(at, synthetic.PROBES["Positive"]) == ["Negative"]
+            assert interrupted == [True]
+            assert at.session_state["last_outcome"]["path"] == str(flipped)
+            assert at.session_state["last_outcome"]["text"] == synthetic.PROBES["Positive"]
+            assert at.session_state["front_slot"] == 0  # exactly one flip per click, even after retry
+            assert "_pending_analysis" not in at.session_state
+            at.run()  # a completed result also survives an ordinary rerun
+            assert shown(at) == ["Negative"]
+    finally:
+        st.cache_resource.clear()
