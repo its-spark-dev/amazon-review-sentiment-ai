@@ -14,7 +14,8 @@
 [Results and protocol](docs/M3_RESULTS.md) ·
 [Training guide](docs/M3_TRAINING.md) ·
 [Error analysis](docs/M4_ERROR_ANALYSIS.md) ·
-[Model card](docs/MODEL_CARD.md)
+[Model card](docs/MODEL_CARD.md) ·
+[Presentation & Q&A](docs/PRESENTATION.md)
 
 Classify food reviews as **Negative, Neutral, or Positive** using Bag of Words
 and TF-IDF with Multinomial Naive Bayes, Logistic Regression, and a small
@@ -76,6 +77,18 @@ metrics, confusion matrices and loss analysis. [Historical M2 results](docs/M2_B
 use 36,995 features and remain a separate experiment.
 [Error analysis](docs/M4_ERROR_ANALYSIS.md) compares frozen rc2 error overlap,
 class/length diagnostics and eight inspected paraphrases without retraining.
+
+## Final presentation and Q&A
+
+**Presentation completed.** [View the slides (PDF)](docs/presentation/group-psi-final-presentation.pdf)
+and [presentation Q&A](docs/PRESENTATION.md). The PDF is a corrected portfolio
+edition of the team's class presentation, with rc2 results and team attribution
+preserved.
+
+**Presentation highlight — Sang Park:** answered an industry guest's question
+about higher macro recall versus lower accuracy by connecting the trade-off to
+business goals and missed customer concerns. Read
+[Sang's question, answer and supporting metrics](docs/PRESENTATION.md#sangs-stakeholder-qa).
 
 ## See the learning, not just the score
 
@@ -283,21 +296,22 @@ Never commit `.env` or `.streamlit/secrets.toml`.
 **Group Psi · CSE 3521 — Survey of Artificial Intelligence I · The Ohio State
 University · Autumn 2026 · Instructor: Dr. Thomas Torku**
 
-Technical status as of **November 24, 2026**. Submission statuses remain those
-last confirmed by the team; no new PDF submission is inferred:
+Status reviewed **December 6, 2026**. The live presentation is complete, as
+confirmed by Sang. Report submission statuses reflect the last team confirmation;
+no new PDF submission is inferred:
 
 | Milestone | Deadline | Status |
 | --- | --- | --- |
 | M1 — Project Charter & Scope | Nov 10 | **Submitted** |
 | M2 — Initial Solution | Nov 15 | **Submitted** |
 | M3 — Refined Solution & App Prototype | Nov 22 | Implementation and deployment verified; PDF update pending |
-| M4 — Final Report & Presentation | Nov 29 (report) | Error-analysis materials ready; final report and presentation pending |
+| M4 — Final Report & Presentation | Nov 29 (report) | **Presentation completed**; final-report submission not reconfirmed |
 
 Report deadlines are 11:59 PM EST; M1 was extended from Nov 8 to Nov 10.
-The team presentation plan is Dec 3; consult Carmen for the official demo schedule.
-M3's technical and app work is complete; its remaining task is updating the PDF.
-M4's final report and presentation are still outstanding; implementation completion
-is not project completion.
+The live presentation has been completed. The [presentation record](docs/PRESENTATION.md)
+includes the corrected slide PDF and Sang's stakeholder Q&A. M3's PDF update was
+the last recorded pending report task; final report submission has not been
+reconfirmed in this update.
 
 </details>
 
@@ -312,7 +326,8 @@ is not project completion.
 | Abderrachid Sghir | Data Engineer |
 
 Roles follow the submitted M1 charter. Sang implemented ML training, evaluation,
-analysis and model handoff work; Jacob contributed the Streamlit UI and shared
+analysis and model handoff work, and explained the recall/accuracy trade-off
+during the final presentation Q&A; Jacob contributed the Streamlit UI and shared
 preparation scripts ([PR #7](https://github.com/its-spark-dev/amazon-review-sentiment-ai/pull/7),
 [PR #8](https://github.com/its-spark-dev/amazon-review-sentiment-ai/pull/8)). Other
 contributions remain credited through team reports and Git history. AI assistance
@@ -326,6 +341,7 @@ artifact handling.
 
 | Read | What it explains |
 | --- | --- |
+| [Presentation & Q&A](docs/PRESENTATION.md) | Corrected slide PDF, Sang's stakeholder answer and rc2 evidence |
 | [Training protocol](docs/M3_TRAINING.md) | Inner validation, feature fitting, selection and final refit |
 | [Canonical results](docs/M3_RESULTS.md) | Six-way comparison, timings, per-class scores and loss history |
 | [Model card](docs/MODEL_CARD.md) | Intended use, inputs, limitations and artifact contract |
