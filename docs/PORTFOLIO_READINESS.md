@@ -1,6 +1,6 @@
 # Portfolio readiness review
 
-Status updated **November 29, 2026 (EST)** against main `1990adb` (merged PR #34). The original
+Status updated **December 6, 2026 (EST)** against main `674566e` (merged PR #36). The original
 audit was November 23 against `2445b30`; dated observations below distinguish
 that history from completed follow-ups. This is an evidence audit, not a new
 experiment or a claim of defect-free software. The original [PR #22](https://github.com/its-spark-dev/amazon-review-sentiment-ai/pull/22)
@@ -41,7 +41,7 @@ The README visual follow-up adds real loss/confusion figures, visible input-hand
 notice and stricter metadata allowlisting. The November 29 main Reboot and 45 hosted checks are recorded in
 [M3 results](M3_RESULTS.md#hosted-main-status); all passed. Staging was not reverified.
 
-**Latest verification, November 29:**
+**Historical verification, November 29:**
 [PR #34](https://github.com/its-spark-dev/amazon-review-sentiment-ai/pull/34)
 merged at `1990adb`. All six [post-merge main CI jobs](https://github.com/its-spark-dev/amazon-review-sentiment-ai/actions/runs/46344066417)
 passed: **240 tests passed, one artifact-dependent test skipped** (161 unit,
@@ -52,20 +52,32 @@ and five recoveries). This records existing evidence, not another reboot or a
 new benchmark. All five local/release model hashes match M3_RELEASE.json;
 runtime dependency versions are unchanged.
 
+**Course close-out and main CI record, December 6:** Sang confirmed all M1–M4
+reports submitted, the live presentation completed, and the course project
+concluded. [PR #36](https://github.com/its-spark-dev/amazon-review-sentiment-ai/pull/36)
+merged the corrected portfolio PDF and [Sang's stakeholder Q&A](PRESENTATION.md).
+Main `674566e` passed all six
+[post-merge CI jobs](https://github.com/its-spark-dev/amazon-review-sentiment-ai/actions/runs/47623088840):
+**240 tests passed, one artifact-dependent test skipped** (161 unit,
+55 integration and 24 browser tests). The last hosted main verification remains
+November 29's 45 passing checks; no new reboot, training or hosted experiment
+was performed for this status update.
+
 ## Conclusion
 
 The repository can tell a credible **educational ML engineering** story: sparse
 features, classical and neural baselines, training-only selection, reproducible
 artifact handoff, a working demo and layered tests. It should not be described as
-state-of-the-art NLP, a calibrated sentiment service, an unseen-data benchmark,
-or a completed final course submission. Those claims are not supported.
+state-of-the-art NLP, a calibrated sentiment service or an unseen-data benchmark;
+those performance claims are not supported.
 
-M1 and M2 submission are confirmed by the user. M3's implementation is complete
-and its PDF needs updating. [PR #21](https://github.com/its-spark-dev/amazon-review-sentiment-ai/pull/21)
-merged at `5d83c12`: the [frozen rc2 error analysis](M4_ERROR_ANALYSIS.md), three
-figures, eight inspected paraphrases and public reproduction path are now in main.
-M4 analysis materials are ready; the final report and presentation remain pending.
-No new course-submission completion is inferred from these merges.
+**The course project is complete:** all M1–M4 reports were submitted and the live
+presentation was completed, as confirmed by Sang on December 6. This confirmation
+supersedes the earlier pending-submission notes. [PR #21](https://github.com/its-spark-dev/amazon-review-sentiment-ai/pull/21)
+merged the [frozen rc2 error analysis](M4_ERROR_ANALYSIS.md), three figures,
+eight inspected paraphrases and public reproduction path. [PR #36](https://github.com/its-spark-dev/amazon-review-sentiment-ai/pull/36)
+added the corrected portfolio presentation and Q&A. Course completion is based
+on the team confirmation, separately from repository merges and CI.
 
 [PR #25](https://github.com/its-spark-dev/amazon-review-sentiment-ai/pull/25) merged
 at `5545a8b`. MIT now covers the team's code, original documentation/figures and
@@ -79,15 +91,15 @@ MIT. See [licensing scope](LICENSING.md).
 | First impression | CI/Python/model/demo badges, live app link, actual app screenshot | No static accuracy badge or invented benchmark ranking |
 | Results | rc2 comparison and validation recommendation before course history | All numbers read from M3_RELEASE.json; M2 remains a separate linked experiment |
 | Setup | Dataset-free release-demo command first; training/testing separately | Existing commands and dependency files retained |
-| Status | M1/M2 Submitted, M3 PDF update pending, M4 analysis materials ready; final report/presentation pending | Submission is team-confirmed, not inferred from commits |
+| Status | M1–M4 submitted; presentation completed; course project concluded | Confirmed by Sang on December 6, 2026 |
 | Model transparency | MODEL_CARD.md | Intended use, method, limitations, runtime/artifact contract |
 | Collaboration | CONTRIBUTING.md | Branch/PR workflow, validation, attribution and local-artifact policy |
-| Navigation | README links to the merged M4 error analysis and licensing scope | Analysis availability does not establish final course submission |
+| Navigation | README links to error analysis, licensing, corrected presentation PDF and Sang's Q&A | Portfolio materials retain rc2 provenance and team attribution |
 | Older guides | Removed stale placeholder, submission and missing-validation statements | Historical experiments and measured results are preserved |
 
 ## Repository and ML evidence checked
 
-- **Tests:** main `1990adb` passed all six CI jobs after PR #34: **240 tests
+- **Tests:** main `674566e` passed all six CI jobs after PR #36: **240 tests
   passed, one artifact-dependent test skipped** (161 unit, 55 integration and
   24 browser tests). Lint, dependency and tracked-file hygiene checks passed.
   The 195-test PR #27 run and earlier 190-test PR #21 revalidation remain dated
@@ -114,8 +126,9 @@ MIT. See [licensing scope](LICENSING.md).
   CI, Python, model-release, demo and MIT badges. Its November 29 screenshots
   show the current probability explanation and input guard, not mockups. The
   [versioned rc2 release description](releases/v0.2.0-rc2.md) records main,
-  merged error analysis, PR #34's 240-pass/one-skip CI result, 45 hosted checks
-  and MIT/data scope, while retaining earlier verification as history.
+  merged error analysis, PR #36's 240-pass/one-skip CI result, course completion,
+  presentation resources, 45 dated hosted checks and MIT/data scope. Earlier
+  verification remains history; the hosted check date has not been advanced.
 - **Software tests vs scientific evidence:** synthetic tests check contracts and
   regressions; the real-data report provides the measured model scores. Neither
   is a substitute for the other. No real-data retraining was performed here.
@@ -132,7 +145,7 @@ MIT. See [licensing scope](LICENSING.md).
 - **Attribution:** the team roster, Jacob's UI/data-script contributions, Sang's
   ML contributions and existing AI-assistance disclosure remain visible.
 
-## Prioritized follow-up work
+## Completed follow-ups and optional future work
 
 ### A. Publication decisions and small serving fixes
 
@@ -224,7 +237,8 @@ canonical test CSV; a retained raw evaluation export is an optional cross-check.
 Both paths reproduce the same aggregates without training. All 27,765 retained
 predictions and eight case mappings matched, and all three figures reproduced
 pixel-identically. These retrospective cases are illustrative, not prevalence
-estimates or a completed M4 report/presentation.
+estimates. The M4 report and presentation are complete, separately confirmed by
+Sang on December 6.
 
 ### C. Reproduction and maintenance polish
 
@@ -266,10 +280,10 @@ No metadata, access settings or collaborator permissions are changed here.
 
 ## Review and publication checks
 
-Before sharing the portfolio link, keep model/metric claims tied to rc2 and
-confirm the demo is reachable
-at the time of sharing. Keep M3 PDF updating and the M4 report/presentation as
-course tasks; a polished README cannot stand in for their submission. For any
+All course submissions and the live presentation are complete. Keep public
+model/metric claims tied to rc2 and confirm demo reachability at the time of
+sharing. The [presentation record](PRESENTATION.md) distinguishes the historical
+class deck, corrected portfolio PDF, spoken answer and later reflection. For any
 future serving fix, repeat model selection/prediction and error-path checks.
 
 The README screenshots are genuine main-app captures from the
@@ -291,4 +305,6 @@ this particular model is reliable. Serving fixes, licensing and frozen error
 analysis are completed work. Merged PR #27 addresses the Codespaces
 protection and Actions runtime findings. Generalization/calibration studies,
 complete environment capture and optional social-preview/citation polish remain
-proposed improvements; hosted Codespaces forwarding still needs an end-to-end check.
+proposed improvements; hosted Codespaces forwarding has not been checked end
+to end. These are optional future research/maintenance items, not unfinished
+course requirements. The current course project has concluded.

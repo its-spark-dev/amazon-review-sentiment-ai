@@ -142,9 +142,18 @@ over those materials. See [LICENSING.md](LICENSING.md) for the full scope.
 
 ## Ownership and status
 
-Group Psi maintains the course deliverables; team roles and contribution attribution
-are in the [README](../README.md#team-attribution-and-contributing). AI assistance
-is disclosed there and in M2 documentation. M1/M2 are submitted; M3 PDF updating
-and M4's final report/presentation remain separate from technical completion.
-See [portfolio readiness](PORTFOLIO_READINESS.md) for proposed improvements and
-acceptance criteria. This card adds documentation and does not change rc2.
+Group Psi completed the course project. Sang confirmed on **December 6, 2026**
+that all **M1–M4 reports were submitted and the live presentation was completed**.
+Team roles, contribution attribution and AI-assistance disclosure are in the
+[README](../README.md#team-attribution-and-contributing). The
+[presentation record](PRESENTATION.md) links the corrected portfolio PDF and
+Sang's stakeholder Q&A.
+
+Main `674566e` after PR #36 passed all six
+[CI jobs](https://github.com/its-spark-dev/amazon-review-sentiment-ai/actions/runs/47623088840):
+**240 tests passed, one artifact-dependent test skipped**. These software checks
+are separate from model-quality evidence and the November 29 hosted-app checks.
+The frozen rc2 artifacts remain the public demo/reproduction reference.
+[Portfolio readiness](PORTFOLIO_READINESS.md) records optional future research
+and maintenance ideas, not remaining course tasks. This status update changes
+no model artifacts, results or runtime dependency versions.
