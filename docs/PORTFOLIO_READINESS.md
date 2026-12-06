@@ -1,6 +1,6 @@
 # Portfolio readiness review
 
-Status updated **December 6, 2026 (EST)** against main `674566e` (merged PR #36). The original
+Status updated **December 6, 2026 (EST)** against main `56cbbd2` (merged PR #39). The original
 audit was November 23 against `2445b30`; dated observations below distinguish
 that history from completed follow-ups. This is an evidence audit, not a new
 experiment or a claim of defect-free software. The original [PR #22](https://github.com/its-spark-dev/amazon-review-sentiment-ai/pull/22)
@@ -35,7 +35,8 @@ all 15 sample/model outcomes were independently compared with the five frozen
 rc2 artifacts (labels/display values exact, raw probabilities within numerical
 roundoff). The PR passed six CI jobs. Prefetch changes when input reaches the
 server, not model weights or accuracy. The [performance report](perf/INSTANT_RESULTS.md)
-records local click-to-reveal timings, outliers and an unresolved rare observation;
+records historical local click-to-reveal timings and outliers; the rare model-switch
+observation was subsequently reproduced and fixed in PR #38;
 no hosted latency guarantee or new model-quality result is inferred.
 The README visual follow-up adds real loss/confusion figures, visible input-handling
 notice and stricter metadata allowlisting. The November 29 main Reboot and 45 hosted checks are recorded in
@@ -59,9 +60,26 @@ merged the corrected portfolio PDF and [Sang's stakeholder Q&A](PRESENTATION.md)
 Main `674566e` passed all six
 [post-merge CI jobs](https://github.com/its-spark-dev/amazon-review-sentiment-ai/actions/runs/47623088840):
 **240 tests passed, one artifact-dependent test skipped** (161 unit,
-55 integration and 24 browser tests). The last hosted main verification remains
-November 29's 45 passing checks; no new reboot, training or hosted experiment
-was performed for this status update.
+55 integration and 24 browser tests). At that earlier status update, the hosted record was November 29; the later
+December 6 serving follow-up below supersedes it. No training was performed.
+
+**Latest serving and CI follow-up, December 6:** PR #38 fixed the reproduced
+prefetch submit race by retaining the exact Analyze request and result slot across
+watcher interruptions. Deterministic integration and Chromium regressions cover
+interrupted loading/rendering and a queued watcher report. PR #39 documents the
+hosted check: **45 immediate model-switch submissions passed** (five models ×
+three samples × three rounds), matching rc2 labels, displayed probabilities and
+class breakdowns, with visible charts and no app/browser exceptions. Default
+selection remained `tfidf_lr`. The sleeping app was woken, not fully rebooted via
+the management panel; staging was not reverified. These trials complement the
+regressions rather than proving every possible race absent.
+
+Main `56cbbd2` after PR #39 passed all six
+[CI checks](https://github.com/its-spark-dev/amazon-review-sentiment-ai/actions/runs/47630415483):
+**243 tests passed, one artifact-dependent test skipped** (161 unit, 57 integration,
+25 browser). The latest [deployment record](M3_RESULTS.md#hosted-main-status)
+and screenshot are dated December 6. Earlier 240-test and November 29 records
+above remain historical. No model, runtime pin or release asset changed.
 
 ## Conclusion
 
@@ -99,9 +117,9 @@ MIT. See [licensing scope](LICENSING.md).
 
 ## Repository and ML evidence checked
 
-- **Tests:** main `674566e` passed all six CI jobs after PR #36: **240 tests
-  passed, one artifact-dependent test skipped** (161 unit, 55 integration and
-  24 browser tests). Lint, dependency and tracked-file hygiene checks passed.
+- **Tests:** main `56cbbd2` passed all six CI jobs after PR #39: **243 tests
+  passed, one artifact-dependent test skipped** (161 unit, 57 integration and
+  25 browser tests). Lint, dependency and tracked-file hygiene checks passed.
   The 195-test PR #27 run and earlier 190-test PR #21 revalidation remain dated
   historical evidence, not the latest suite size. The skipped release-model
   check is separate from the real-artifact parity checks recorded above.
@@ -123,12 +141,12 @@ MIT. See [licensing scope](LICENSING.md).
   accuracy measurement.
 - **Presentation checks:** documentation paths/anchors and genuine deployment
   captures were validated in the documentation follow-ups. The README now has
-  CI, Python, model-release, demo and MIT badges. Its November 29 screenshots
-  show the current probability explanation and input guard, not mockups. The
+  CI, Python, model-release, demo and MIT badges. Its December 6 result screenshot and historical November 29 guard screenshot
+  show real outputs and probability explanations, not mockups. The
   [versioned rc2 release description](releases/v0.2.0-rc2.md) records main,
-  merged error analysis, PR #36's 240-pass/one-skip CI result, course completion,
-  presentation resources, 45 dated hosted checks and MIT/data scope. Earlier
-  verification remains history; the hosted check date has not been advanced.
+  merged error analysis, PR #39's 243-pass/one-skip CI result, course completion,
+  presentation resources, 45 immediate model-switch submissions on December 6 and MIT/data scope. Earlier
+  verification remains history; the latest hosted check is December 6.
 - **Software tests vs scientific evidence:** synthetic tests check contracts and
   regressions; the real-data report provides the measured model scores. Neither
   is a substitute for the other. No real-data retraining was performed here.
@@ -271,7 +289,7 @@ Actions runtime versions are separate from runtime package versions.
 
 **11. Repository metadata (homepage complete; optional polish remains).**
 The About homepage is [the main app](https://amazon-sentiment-ai.streamlit.app/),
-verified November 29; it is no longer pending. Existing description and topics
+rechecked December 6; it is no longer pending. Existing description and topics
 cover the stack, and GitHub detects MIT. A social preview can use the real demo
 image or a simple project graphic; do not imply university endorsement or invent
 an award. A citation file can be added after contributors confirm names and
@@ -286,8 +304,8 @@ sharing. The [presentation record](PRESENTATION.md) distinguishes the historical
 class deck, corrected portfolio PDF, spoken answer and later reflection. For any
 future serving fix, repeat model selection/prediction and error-path checks.
 
-The README screenshots are genuine main-app captures from the
-November 29 deployment verification, replacing the November 24 captures.
+The README result screenshot is a genuine December 6 main-app capture. The
+input-guard screenshot remains explicitly dated November 29.
 No third-party photos, logos, reviewer
 identifiers or invented outputs were added. Image access and readable captions
 matter more than decorative badges.

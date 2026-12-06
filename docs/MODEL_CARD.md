@@ -149,10 +149,15 @@ Team roles, contribution attribution and AI-assistance disclosure are in the
 [presentation record](PRESENTATION.md) links the corrected portfolio PDF and
 Sang's stakeholder Q&A.
 
-Main `674566e` after PR #36 passed all six
-[CI jobs](https://github.com/its-spark-dev/amazon-review-sentiment-ai/actions/runs/47623088840):
-**240 tests passed, one artifact-dependent test skipped**. These software checks
-are separate from model-quality evidence and the November 29 hosted-app checks.
+Main `56cbbd2` after PR #39 passed all six
+[CI jobs](https://github.com/its-spark-dev/amazon-review-sentiment-ai/actions/runs/47630415483):
+**243 tests passed, one artifact-dependent test skipped** (161 unit, 57 integration,
+25 browser). On December 6, 45 immediate model-switch submissions passed on the
+hosted main app (five models × three samples × three rounds), matching rc2 labels
+and displayed probabilities. The app was woken, not fully rebooted through the
+management panel. These checks are separate from model-quality evidence.
+PR #38 fixed the reproduced prefetch submit race by preserving requests across
+watcher reruns; see the [race analysis and regression tests](perf/INSTANT_RESULTS.md#model-switch-submit-race-reproduced-and-fixed).
 The frozen rc2 artifacts remain the public demo/reproduction reference.
 [Portfolio readiness](PORTFOLIO_READINESS.md) records optional future research
 and maintenance ideas, not remaining course tasks. This status update changes
