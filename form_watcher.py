@@ -158,8 +158,8 @@ export default function (component) {
     if (!ready || !same(ready, current()) || !/^[a-z_]+$/.test(w.data.back + w.data.front)) return;
     flip(w, true);
   };
-  // A rerun requested while the submit's run is executing would interrupt it and drop the
-  // submit, so stay quiet from the click until the server's submit render arrives.
+  // Reduce redundant reruns until the server's submit render arrives. Already queued
+  // reports can still interrupt it; the server retains the submit until rendering completes.
   w.onSubmit = () => {
     w.submitting = true;
     clearTimeout(w.debounce);

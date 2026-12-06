@@ -38,7 +38,10 @@ before.
   screen stays visible while the next one is drawn behind it.
 - **Result survives watcher reruns.** Typing more after an analysis doesn't clear
   the shown result. The kept result is tied to the model that produced it. A
-  watcher rerun can't interrupt and drop an in-flight submit.
+  submit callback records the exact model, text and destination slot before the
+  script body runs. If a queued watcher report interrupts that run, the next run
+  completes the same request in the same slot. The request is acknowledged only
+  after its result (or input warning) has been rendered.
 - **Samples filled in the browser** (`form_watcher.py`, `samples.py`). A **Try a
   sample** click is caught by the watcher before Streamlit sees it. The watcher
   writes the sample into the review box, hides the result on screen (as a
@@ -178,12 +181,43 @@ models, 4 clicks each). "Text" is from click to the review box holding the sampl
 On a hosted server the "before" text time also includes a network round trip; the
 "after" time doesn't.
 
-## Known issue
+## Model-switch submit race: reproduced and fixed
 
-Once, in an earlier benchmark run, a no-pause click on tfidf_mlp right after a
-model switch showed nothing within 60 s, and the server logged no errors. It didn't
-happen again in 130 targeted retries or in the full rerun, which had 0 failed
-samples. It's rare, but a real bug in the prefetch path hasn't been ruled out.
+An earlier benchmark recorded a no-pause click after a model switch that showed
+nothing within 60 s. PR #37's first CI attempt later caught the same visible
+symptom: the new model's correct prediction was present in the hidden back slot,
+but no result was visible. A rerun passed; it did not resolve the underlying race.
+
+A watcher report already queued when Analyze is clicked can interrupt the submit
+run, including during model loading. Streamlit's transient submit-button value is
+then lost on the replacement run. Suppressing new browser reports during a click
+alone cannot protect against an already queued report.
+
+The fix records a durable submit request in the form's callback and resumes it
+until rendering completes. Its fixed destination slot prevents a second flip if
+interruption occurs after saving the outcome. Completed results survive ordinary
+reruns; sample selection still clears the displayed result. The prediction code,
+release artifacts, dependency pins and benchmark measurements above are unchanged.
+
+Regression checks use synthetic models with opposite predictions:
+
+- AppTest interrupts a model-switch submit during loading and immediately before
+  rendering. Both cases verify the submitted text, visible/front result, one slot
+  flip and request cleanup, including an older watcher text report.
+- Chromium holds the new model's foreground load, sends a watcher report over the
+  real component connection, then releases the run. It checks that the new label
+  and chart are actually visible, rather than merely present in a hidden slot.
+  The original immediate-switch and prefetched instant-reveal tests remain intact.
+
+Run these focused checks from the repository root:
+
+```bash
+python -m pytest tests/integration/test_prefetch_flows.py tests/e2e/test_app_e2e.py --browser chromium
+```
+
+The injected loading interruption and queued-report browser test both failed on
+the pre-fix code and pass with the durable request handling. No prefetch wait or
+increased assertion timeout is needed to make the immediate-switch test pass.
 
 ## Verification
 

@@ -24,7 +24,7 @@ def _free_port() -> int:
 
 @contextmanager
 def streamlit_server(log_path: Path, *, model_path: Path | None = None, model_dir: Path | None = None,
-                     timeout: float = 60):
+                     timeout: float = 60, script_path: Path | None = None):
     """Serve app.py with either one model file (SENTIMENT_MODEL_PATH) or a models directory."""
     port = _free_port()
     # Never inherit the developer's model settings: each server sees only what the test configures.
@@ -34,7 +34,7 @@ def streamlit_server(log_path: Path, *, model_path: Path | None = None, model_di
         env["SENTIMENT_MODEL_PATH"] = str(model_path)
     if model_dir is not None:
         env["SENTIMENT_MODEL_DIR"] = str(model_dir)
-    command = [sys.executable, "-m", "streamlit", "run", str(ROOT / "app.py"),
+    command = [sys.executable, "-m", "streamlit", "run", str(script_path or ROOT / "app.py"),
                "--server.port", str(port), "--server.address", "127.0.0.1",
                "--server.headless", "true", "--browser.gatherUsageStats", "false",
                "--server.fileWatcherType", "none"]

@@ -357,3 +357,74 @@ def test_same_sample_twice_still_ends_with_its_result(app: Page):
     analyze(app)
     expect(result_heading(app, "Negative")).to_be_visible()
     assert_no_app_exception(app)
+
+
+def test_model_switch_submit_survives_queued_report(page: Page, tmp_path):
+    """Send a watcher report while the new model's submit run is blocked in loading.
+
+    The gate lives only in a test wrapper; production code has no timing hooks.
+    Assert actual visibility, since a correctly predicted but hidden label was the bug.
+    """
+    import time
+
+    from conftest import ROOT, streamlit_server
+
+    model_dir = tmp_path / "models"
+    model_dir.mkdir()
+    synthetic.save_model(model_dir / "a_normal.joblib")
+    synthetic.save_model(model_dir / "b_flipped.joblib", flipped=True)
+    entered, release = tmp_path / "entered", tmp_path / "release"
+    wrapper = tmp_path / "gated_app.py"
+    wrapper.write_text(f'''
+import runpy
+import sys
+import time
+from pathlib import Path
+from unittest.mock import patch
+import streamlit as st
+from streamlit.runtime.scriptrunner import get_script_run_ctx
+sys.path.insert(0, {str(ROOT)!r})
+import prefetch
+original = prefetch.file_version
+entered, release = Path({str(entered)!r}), Path({str(release)!r})
+def gated_version(path):
+    if (get_script_run_ctx(suppress_warning=True) is not None
+            and Path(path).stem == "b_flipped"
+            and st.session_state.get("model_choice") == str(path)
+            and not entered.exists()):
+        entered.touch()
+        deadline = time.monotonic() + 15
+        while not release.exists() and time.monotonic() < deadline:
+            time.sleep(0.01)
+    return original(path)
+with patch("prefetch.file_version", gated_version):
+    runpy.run_path({str(ROOT / "app.py")!r}, run_name="__main__")
+''', encoding="utf-8")
+    frames = []
+    page.on("websocket", lambda ws: ws.on("framesent", lambda payload: frames.append(payload)))
+
+    def wait_until(predicate):
+        deadline = time.monotonic() + 10
+        while not predicate():
+            assert time.monotonic() < deadline, "Timed out arranging the queued-report race"
+            page.wait_for_timeout(10)
+
+    with streamlit_server(tmp_path / "streamlit.log", model_dir=model_dir, script_path=wrapper) as url:
+        try:
+            page.goto(url)
+            enter_review(page, synthetic.PROBES["Positive"])
+            analyze(page)
+            expect(result_heading(page, "Positive")).to_be_visible()
+            choose_model(page, "b_flipped")
+            analyze(page)
+            wait_until(entered.exists)
+            nonce = "queued-report-during-model-submit"
+            page.evaluate("""args => window.__reviewPrefetch.setState('pending', {
+                text: args.text, model: 'b_flipped', nonce: args.nonce
+            })""", {"nonce": nonce, "text": synthetic.PROBES["Positive"]})
+            wait_until(lambda: any(nonce.encode() in f if isinstance(f, bytes) else nonce in f for f in frames))
+        finally:
+            release.touch()
+        expect(result_heading(page, "Negative")).to_be_visible()
+        expect(page.get_by_test_id("stVegaLiteChart")).to_be_visible()
+        assert_no_app_exception(page)
