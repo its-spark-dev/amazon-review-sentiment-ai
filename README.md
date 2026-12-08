@@ -1,10 +1,11 @@
-# Amazon Review Sentiment AI
+![Amazon Review Sentiment AI v1.0.0: review text, sparse features, classical and neural models, and three sentiment classes](docs/assets/social-preview-v1.jpg)
 
-![Amazon Review Sentiment AI: sparse text features, classical and neural models, versioned inference](docs/assets/portfolio-hero.svg)
+# Amazon Review Sentiment AI
 
 **Five sentiment models, one reproducible comparison, and a live review classifier.**
 
 [![CI](https://github.com/its-spark-dev/amazon-review-sentiment-ai/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/its-spark-dev/amazon-review-sentiment-ai/actions/workflows/ci.yml)
+[![Release v1.0.0](https://img.shields.io/badge/release-v1.0.0-0F9D8A)](https://github.com/its-spark-dev/amazon-review-sentiment-ai/releases/tag/v1.0.0)
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](#run-locally)
 [![Models v0.2.0-rc2](https://img.shields.io/badge/models-v0.2.0--rc2-5264AE)](https://github.com/its-spark-dev/amazon-review-sentiment-ai/releases/tag/v0.2.0-rc2)
 [![Open Streamlit demo](https://img.shields.io/badge/Streamlit-live_demo-FF4B4B?logo=streamlit&logoColor=white)](https://amazon-sentiment-ai.streamlit.app/)
@@ -26,6 +27,10 @@ The main engineering lesson: **the model with the highest accuracy is not
 necessarily the best choice for minority-class recognition.** TF-IDF LR is the
 validation-selected recommendation; MLP has the highest observed test accuracy.
 This is an educational ML demonstration, with the evaluation limits documented below.
+
+**Stable project release: [v1.0.0](https://github.com/its-spark-dev/amazon-review-sentiment-ai/releases/tag/v1.0.0).**
+Application and portfolio release; the five model artifacts remain pinned to
+`v0.2.0-rc2`. Model weights, hashes and reported evaluation results are unchanged.
 
 ## What is implemented
 
